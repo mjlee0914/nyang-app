@@ -26,6 +26,11 @@ function tellExtension(msg) {
   if (!EXT_ID || !globalThis.chrome?.runtime?.sendMessage) return;
   try { chrome.runtime.sendMessage(EXT_ID, msg, () => void chrome.runtime.lastError); } catch {}
 }
+addEventListener('message', (e) => {
+  const d = e.data;
+  if (e.source !== window || e.origin !== location.origin || d?.source !== 'nyang-ext' || d.type !== 'session' || !d.session?.refresh_token) return;
+  sb.auth.setSession({ access_token: d.session.access_token, refresh_token: d.session.refresh_token }).catch(() => {});
+});
 sb.auth.onAuthStateChange((_e, session) => {
   if (session) tellExtension({ type: 'session', session: {
     access_token: session.access_token, refresh_token: session.refresh_token, expires_at: session.expires_at } });

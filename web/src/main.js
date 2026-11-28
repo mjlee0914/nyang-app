@@ -159,7 +159,7 @@ async function room(id, popup = false) {
     selfId: me.id,
     onChat: (m) => { if (m.user_id !== me.id) send({ type: 'chat', uid: m.user_id, text: m.body }); },
     onStatus: (s) => { const old = stat[s.user_id]; stat[s.user_id] = s;
-      if (s.user_id !== me.id && (!old || old.manual !== s.manual || old.auto !== s.auto)) send({ type: 'status', uid: s.user_id, manual: s.manual, auto: s.auto }); },
+      if (!old || old.manual !== s.manual || old.auto !== s.auto) send({ type: 'status', uid: s.user_id, manual: s.manual, auto: s.auto }); },
     onProfile: (p) => { prof[p.id] = { ...prof[p.id], ...p }; send({ type: 'profile', ...look(p.id) }); },
     onMove: (p) => { if (p.user !== me.id) send({ type: 'move', uid: p.user, x: p.x, y: p.y }); },
     onEmote: (p) => { if (p.user !== me.id) send({ type: 'emote', uid: p.user, k: p.k }); },

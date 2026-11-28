@@ -2,7 +2,7 @@
 // The full canvas miniroom from demo-reference.html replaces the room "cards" view in phase 2.
 import './style.css';
 import * as api from './lib/api.js';
-import { COLORS, drawCat, poseFor } from './lib/cat.js';
+import { COLORS, drawCat } from './lib/cat.js';
 import { L, lang, setLang, errText } from './i18n.js';
 
 const app = document.getElementById('app');
@@ -81,10 +81,8 @@ async function lobby() {
         code, h('button', {}, L().join))));
 }
 
-// ---------------------------------------------------------------- 4. room (live cards + status + chat)
-const STATUS = ['cook', 'eat', 'dish', 'shower', 'bath', 'workout', 'run', 'dance', 'read', 'groom', 'sleep'];
-const localTime = (tz) => { try { return new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : 'en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', weekday: 'short' }).format(new Date()); } catch { return ''; } };
-const statusText = (st) => !st ? L().au.other : st.manual ? L().st[st.manual] || st.manual : L().au[st.auto] || st.auto;
+// ---------------------------------------------------------------- 4. room = the miniroom (public/room.html?live) + Supabase bridge
+const localTime = (tz) => { try { return new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : 'en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(new Date()); } catch { return ''; } };
 
 async function room(id) {
   const data = await api.loadRoom(id);
@@ -92,67 +90,60 @@ async function room(id) {
   const stat = Object.fromEntries(data.statuses.map((s) => [s.user_id, s]));
   const residents = data.members.filter((m) => m.role === 'resident').map((m) => m.user_id);
   const iAmResident = residents.includes(me.id);
+  const partnerId = residents.find((u) => u !== me.id) || null;
   let online = new Set([me.id]);
 
-  // members
-  const cards = h('div', { class: 'members' });
-  const drawCards = () => cards.replaceChildren(...[...residents.map((uid) => {
-    const p = prof[uid] || {}, st = stat[uid], mins = st ? Math.floor((Date.now() - new Date(st.since)) / 60000) : 0;
-    return h('div', { class: 'member' + (uid === me.id ? ' mine' : '') },
-      catCanvas(p.cat_color, poseFor(st), 'cat big'),
-      h('b', {}, h('i', { class: 'dot ' + (online.has(uid) ? 'on' : '') }), p.nickname || '…'),
-      h('span', {}, statusText(st), st ? ' · ' + L().since(mins) : ''),
-      h('small', {}, '🕐 ', localTime(p.timezone || 'Asia/Seoul')));
-  }), residents.length < 2 && iAmResident ? h('div', { class: 'member wait' }, L().waiting) : null].filter(Boolean));
-  drawCards();
+  const frame = h('iframe', { class: 'miniroom', src: '/room.html?live', title: data.room.name });
+  const send = (msg) => frame.contentWindow?.postMessage({ nyang: 1, ...msg }, location.origin);
+  const who = (uid) => (uid === me.id ? 'me' : 'partner');
+  const cat = (uid) => { const p = prof[uid] || {}; const st = stat[uid];
+    return { name: p.nickname || '…', color: p.cat_color, outfit: p.outfit_id?.replace(/^outfit:/, '') || null, acc: null, tz: p.timezone,
+      status: st ? { manual: st.manual, auto: st.auto } : null, online: online.has(uid) }; };
 
-  // my status
-  const btns = h('div', { class: 'status' });
-  const drawBtns = () => btns.replaceChildren(...STATUS.map((k) => h('button', {
-    class: stat[me.id]?.manual === k ? 'on' : '', onclick: async () => {
-      const next = stat[me.id]?.manual === k ? null : k;
-      stat[me.id] = { ...(stat[me.id] || { auto: 'other' }), manual: next, since: new Date().toISOString() }; drawBtns(); drawCards();
-      try { await api.setManual(next); } catch (x) { toast(errText(x)); }
-    } }, L().st[k])));
-  drawBtns();
-
-  // chat
-  const log = h('div', { class: 'log' });
-  const addMsg = (m) => { const p = prof[m.user_id] || {}; log.append(h('div', { class: m.user_id === me.id ? 'mine' : '' }, h('b', {}, p.nickname || '?'), ' ', m.body, h('small', {}, new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })))); log.scrollTop = log.scrollHeight; };
-  data.messages.forEach(addMsg);
-  const msg = h('input', { placeholder: L().say, maxlength: 200 });
-
-  // codes (residents only)
   const codeBox = (label, val) => val && h('div', { class: 'codebox' }, h('span', {}, label), h('code', {}, val),
     h('button', { onclick: () => navigator.clipboard?.writeText(val).then(() => toast(L().copied)) }, L().copy));
+  const codes = iAmResident && h('div', { class: 'codes' }, !partnerId && h('b', {}, L().waiting),
+    codeBox(L().partner_code, data.room.partner_code), codeBox(L().invite_code, data.room.invite_code));
 
-  screen(topbar([h('button', { onclick: () => (location.hash = '#/') }, L().back), h('button', { onclick: logout }, L().logout)]),
-    h('div', { class: 'card' },
-      h('h2', {}, '🏠 ', data.room.name),
-      iAmResident && h('div', { class: 'codes' }, codeBox(L().partner_code, data.room.partner_code), codeBox(L().invite_code, data.room.invite_code)),
-      cards,
-      h('h3', {}, L().now), btns,
-      log,
-      h('form', { class: 'row', onsubmit: async (e) => { e.preventDefault(); const v = msg.value.trim(); if (!v) return; msg.value = ''; try { await api.sendChat(id, v); } catch (x) { toast(errText(x)); } } },
-        msg, h('button', { class: 'primary' }, L().send))));
+  cleanup?.(); cleanup = null;
+  app.replaceChildren(h('div', { class: 'roomwrap' },
+    h('div', { class: 'roombar' }, h('button', { onclick: () => (location.hash = '#/') }, L().back),
+      partnerId && h('span', { class: 'pt' }, h('i', { class: 'dot', id: 'pdot' }), (prof[partnerId]?.nickname || ''), ' · 🕐 ', localTime(prof[partnerId]?.timezone)),
+      h('button', { onclick: logout }, L().logout)),
+    codes, frame));
 
-  // realtime
+  // iframe → app
+  const onMsg = async (e) => {
+    if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data?.nyang) return;
+    const d = e.data;
+    try {
+      if (d.type === 'ready') send({ type: 'init', lang, me: cat(me.id), partner: partnerId ? cat(partnerId) : null, room: data.room,
+        history: data.messages.slice(-20).map((m) => ({ who: who(m.user_id), text: m.body })) });
+      else if (d.type === 'manual') { stat[me.id] = { ...(stat[me.id] || { auto: 'other' }), manual: d.v }; await api.setManual(d.v); }
+      else if (d.type === 'auto') await api.setAuto(d.v);
+      else if (d.type === 'chat') await api.sendChat(id, d.text);
+      else if (d.type === 'move') sub.move(d.x, d.y);
+      else if (d.type === 'emote') sub.emote(d.k);
+    } catch (x) { toast(errText(x)); }
+  };
+  addEventListener('message', onMsg);
+
+  // Supabase realtime → iframe
   const sub = api.subscribeRoom(id, data.members.map((m) => m.user_id), {
     selfId: me.id,
-    onChat: addMsg,
-    onStatus: (s) => { stat[s.user_id] = s; drawCards(); if (s.user_id === me.id) drawBtns(); },
-    onRoom: (r) => { if (r.partner_code !== data.room.partner_code) { data.room = r; } },
-    onPresence: (state) => { online = new Set(Object.values(state).flat().map((x) => x.user)); online.add(me.id); drawCards(); },
+    onChat: (m) => { if (m.user_id !== me.id && m.user_id === partnerId) send({ type: 'chat', who: 'partner', text: m.body }); },
+    onStatus: (s) => { stat[s.user_id] = s; if (s.user_id === partnerId) send({ type: 'status', who: 'partner', manual: s.manual, auto: s.auto }); },
+    onMove: (p) => { if (p.user === partnerId) send({ type: 'move', x: p.x, y: p.y }); },
+    onEmote: (p) => { if (p.user === partnerId) send({ type: 'emote', k: p.k }); },
+    onPresence: (state) => { online = new Set(Object.values(state).flat().map((x) => x.user)); const dot = document.getElementById('pdot'); if (dot) dot.className = 'dot' + (online.has(partnerId) ? ' on' : ''); },
   });
-  // a partner joining shows up as a new member → simplest: refresh members every 20s while waiting
-  const tick = setInterval(async () => {
-    drawCards();
-    if (residents.length < 2) { const fresh = await api.loadRoom(id).catch(() => null); if (fresh && fresh.members.filter((m) => m.role === 'resident').length > residents.length) route(); }
-  }, 20000);
-  // web-only idle detection (the extension does this better): hidden/no input for 10 min → idle
-  let idleT; const bump = () => { clearTimeout(idleT); if (stat[me.id]?.auto === 'idle') api.setAuto('other').catch(() => {}); idleT = setTimeout(() => api.setAuto('idle').catch(() => {}), 600000); };
-  ['mousemove', 'keydown', 'pointerdown', 'visibilitychange'].forEach((ev) => addEventListener(ev, bump)); bump();
-  cleanup = () => { sub.close(); clearInterval(tick); clearTimeout(idleT); ['mousemove', 'keydown', 'pointerdown', 'visibilitychange'].forEach((ev) => removeEventListener(ev, bump)); };
+  // partner joined while we wait → reload the room
+  const tick = !partnerId && setInterval(async () => { const f = await api.loadRoom(id).catch(() => null); if (f && f.members.filter((m) => m.role === 'resident').length > residents.length) route(); }, 15000);
+  // web-only idle detection (extension does this better): no input for 10 min → idle
+  let idleT, idle = false; const bump = () => { clearTimeout(idleT); if (idle) { idle = false; api.setAuto('other').catch(() => {}); } idleT = setTimeout(() => { idle = true; api.setAuto('idle').catch(() => {}); }, 600000); };
+  frame.addEventListener('load', () => ['mousemove', 'keydown', 'pointerdown'].forEach((ev) => frame.contentWindow.addEventListener(ev, bump)));
+  bump();
+  cleanup = () => { sub.close(); clearInterval(tick); clearTimeout(idleT); removeEventListener('message', onMsg); };
 }
 
 // ---------------------------------------------------------------- boot / routing

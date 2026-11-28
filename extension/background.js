@@ -48,17 +48,23 @@ async function currentCategory() {
   return tab?.url ? categorize(tab.url) : 'other';
 }
 
+const DETECTED = new Set(['coding', 'video', 'social', 'music', 'reading']);
+
 async function report(force = false) {
   if ((await get('enabled')) === false) return;
   const cat = await currentCategory();
   if (cat == null) return;
-  if (!force && cat === (await get('last'))) return;
+  const changed = cat !== (await get('last'));
+  if (!force && !changed) return;
   const t = await token();
   if (!t) return;
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/set_auto`, {
+  // moving to a newly detected site (e.g. YouTube) means the old manual status ("운동 중") is over → clear it.
+  // heartbeats re-send the same category and keep the manual status.
+  const clearManual = changed && DETECTED.has(cat);
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${clearManual ? 'set_activity' : 'set_auto'}`, {
     method: 'POST',
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ auto_status: cat }),
+    body: JSON.stringify(clearManual ? { manual_status: null, auto_status: cat } : { auto_status: cat }),
   });
   if (r.ok) await set({ last: cat });
 }

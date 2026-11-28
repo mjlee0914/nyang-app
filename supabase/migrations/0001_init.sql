@@ -162,6 +162,19 @@ create table public.coin_ledger (
   created_at timestamptz not null default now()
 );
 
+-- ============================================================ table privileges
+-- Explicit grants so this works even with "Grant API access to new tables automatically" turned OFF.
+-- RLS policies below still decide which rows each user can touch.
+grant usage on schema public to anon, authenticated;
+grant select on public.catalog to anon, authenticated;
+grant select on public.profiles, public.rooms, public.room_members, public.statuses, public.messages,
+  public.guestbook, public.guestbook_reads, public.diary, public.diary_likes, public.photos,
+  public.inventory, public.coin_ledger to authenticated;
+grant insert on public.statuses, public.messages, public.guestbook, public.guestbook_reads,
+  public.diary, public.diary_likes, public.photos to authenticated;
+grant update on public.statuses, public.guestbook_reads to authenticated;
+grant delete on public.room_members, public.guestbook, public.diary, public.diary_likes, public.photos to authenticated;
+
 -- ============================================================ RLS
 alter table public.catalog        enable row level security;
 alter table public.profiles       enable row level security;

@@ -1,0 +1,65 @@
+[
+  {
+    "key": "treadmill",
+    "footW": 2,
+    "footH": 2,
+    "w": 32,
+    "h": 38,
+    "x": 0,
+    "y": 0
+  },
+  {
+    "key": "squat",
+    "footW": 2,
+    "footH": 2,
+    "w": 32,
+    "h": 43,
+    "x": 32,
+    "y": 0
+  },
+  {
+    "key": "lat",
+    "footW": 2,
+    "footH": 2,
+    "w": 32,
+    "h": 43,
+    "x": 64,
+    "y": 0
+  },
+  {
+    "key": "dumbbell",
+    "footW": 2,
+    "footH": 1,
+    "w": 32,
+    "h": 24,
+    "x": 96,
+    "y": 0
+  },
+  {
+    "key": "mat",
+    "footW": 2,
+    "footH": 1,
+    "w": 32,
+    "h": 16,
+    "x": 128,
+    "y": 0
+  },
+  {
+    "key": "gym_mirror",
+    "footW": 2,
+    "footH": 1,
+    "w": 32,
+    "h": 38,
+    "x": 0,
+    "y": 43
+  },
+  {
+    "key": "lat_active",
+    "footW": 2,
+    "footH": 2,
+    "w": 32,
+    "h": 43,
+    "x": 32,
+    "y": 43
+  }
+]

@@ -1,0 +1,146 @@
+[
+  {
+    "key": "xmas_tree",
+    "footW": 2,
+    "footH": 2,
+    "w": 32,
+    "h": 43,
+    "x": 0,
+    "y": 0
+  },
+  {
+    "key": "gift_red",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 32,
+    "y": 0
+  },
+  {
+    "key": "gift_green",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 48,
+    "y": 0
+  },
+  {
+    "key": "gift_blue",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 64,
+    "y": 0
+  },
+  {
+    "key": "fireplace",
+    "footW": 2,
+    "footH": 1,
+    "w": 32,
+    "h": 33,
+    "x": 80,
+    "y": 0
+  },
+  {
+    "key": "fireplace_fire_0",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 112,
+    "y": 0
+  },
+  {
+    "key": "fireplace_fire_1",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 128,
+    "y": 0
+  },
+  {
+    "key": "stocking",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 144,
+    "y": 0
+  },
+  {
+    "key": "wreath",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 0,
+    "y": 43
+  },
+  {
+    "key": "garland",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 8,
+    "x": 16,
+    "y": 43
+  },
+  {
+    "key": "snowman",
+    "footW": 1,
+    "footH": 2,
+    "w": 16,
+    "h": 32,
+    "x": 32,
+    "y": 43
+  },
+  {
+    "key": "xmas_rug",
+    "footW": 3,
+    "footH": 2,
+    "w": 48,
+    "h": 32,
+    "x": 48,
+    "y": 43
+  },
+  {
+    "key": "window_snow",
+    "footW": 2,
+    "footH": 2,
+    "w": 32,
+    "h": 32,
+    "x": 96,
+    "y": 43
+  },
+  {
+    "key": "yard_pine",
+    "footW": 2,
+    "footH": 3,
+    "w": 32,
+    "h": 55,
+    "x": 128,
+    "y": 43
+  },
+  {
+    "key": "yard_mailbox",
+    "footW": 1,
+    "footH": 2,
+    "w": 16,
+    "h": 32,
+    "x": 0,
+    "y": 98
+  },
+  {
+    "key": "yard_mailbox_letter",
+    "footW": 1,
+    "footH": 2,
+    "w": 16,
+    "h": 32,
+    "x": 16,
+    "y": 98
+  }
+]

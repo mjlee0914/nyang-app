@@ -1,0 +1,461 @@
+[
+  {
+    "key": "floor_wood",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 0,
+    "y": 0
+  },
+  {
+    "key": "floor_wood_dark",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 16,
+    "y": 0
+  },
+  {
+    "key": "mat_carpet",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 32,
+    "y": 0
+  },
+  {
+    "key": "mat_carpet_n",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 48,
+    "y": 0
+  },
+  {
+    "key": "mat_carpet_ne",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 64,
+    "y": 0
+  },
+  {
+    "key": "mat_carpet_e",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 80,
+    "y": 0
+  },
+  {
+    "key": "mat_carpet_se",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 96,
+    "y": 0
+  },
+  {
+    "key": "mat_carpet_s",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 112,
+    "y": 0
+  },
+  {
+    "key": "mat_carpet_sw",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 128,
+    "y": 0
+  },
+  {
+    "key": "mat_carpet_w",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 144,
+    "y": 0
+  },
+  {
+    "key": "mat_carpet_nw",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 160,
+    "y": 0
+  },
+  {
+    "key": "mat_check",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 176,
+    "y": 0
+  },
+  {
+    "key": "mat_check_n",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 0,
+    "y": 16
+  },
+  {
+    "key": "mat_check_ne",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 16,
+    "y": 16
+  },
+  {
+    "key": "mat_check_e",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 32,
+    "y": 16
+  },
+  {
+    "key": "mat_check_se",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 48,
+    "y": 16
+  },
+  {
+    "key": "mat_check_s",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 64,
+    "y": 16
+  },
+  {
+    "key": "mat_check_sw",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 80,
+    "y": 16
+  },
+  {
+    "key": "mat_check_w",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 96,
+    "y": 16
+  },
+  {
+    "key": "mat_check_nw",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 112,
+    "y": 16
+  },
+  {
+    "key": "mat_tile",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 128,
+    "y": 16
+  },
+  {
+    "key": "mat_tile_n",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 144,
+    "y": 16
+  },
+  {
+    "key": "mat_tile_ne",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 160,
+    "y": 16
+  },
+  {
+    "key": "mat_tile_e",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 176,
+    "y": 16
+  },
+  {
+    "key": "mat_tile_se",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 0,
+    "y": 32
+  },
+  {
+    "key": "mat_tile_s",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 16,
+    "y": 32
+  },
+  {
+    "key": "mat_tile_sw",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 32,
+    "y": 32
+  },
+  {
+    "key": "mat_tile_w",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 48,
+    "y": 32
+  },
+  {
+    "key": "mat_tile_nw",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 64,
+    "y": 32
+  },
+  {
+    "key": "mat_rubber",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 80,
+    "y": 32
+  },
+  {
+    "key": "mat_rubber_n",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 96,
+    "y": 32
+  },
+  {
+    "key": "mat_rubber_ne",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 112,
+    "y": 32
+  },
+  {
+    "key": "mat_rubber_e",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 128,
+    "y": 32
+  },
+  {
+    "key": "mat_rubber_se",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 144,
+    "y": 32
+  },
+  {
+    "key": "mat_rubber_s",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 160,
+    "y": 32
+  },
+  {
+    "key": "mat_rubber_sw",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 176,
+    "y": 32
+  },
+  {
+    "key": "mat_rubber_w",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 0,
+    "y": 48
+  },
+  {
+    "key": "mat_rubber_nw",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 16,
+    "y": 48
+  },
+  {
+    "key": "wall",
+    "footW": 1,
+    "footH": 3,
+    "w": 16,
+    "h": 48,
+    "x": 32,
+    "y": 48
+  },
+  {
+    "key": "wall_mint",
+    "footW": 1,
+    "footH": 3,
+    "w": 16,
+    "h": 48,
+    "x": 48,
+    "y": 48
+  },
+  {
+    "key": "wall_blue",
+    "footW": 1,
+    "footH": 3,
+    "w": 16,
+    "h": 48,
+    "x": 64,
+    "y": 48
+  },
+  {
+    "key": "baseboard",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 4,
+    "x": 80,
+    "y": 48
+  },
+  {
+    "key": "molding",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 4,
+    "x": 96,
+    "y": 48
+  },
+  {
+    "key": "window",
+    "footW": 2,
+    "footH": 2,
+    "w": 32,
+    "h": 32,
+    "x": 112,
+    "y": 48
+  },
+  {
+    "key": "door",
+    "footW": 1,
+    "footH": 2,
+    "w": 16,
+    "h": 32,
+    "x": 144,
+    "y": 48
+  },
+  {
+    "key": "frame_a",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 160,
+    "y": 48
+  },
+  {
+    "key": "frame_b",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 176,
+    "y": 48
+  },
+  {
+    "key": "frame_c",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 0,
+    "y": 96
+  },
+  {
+    "key": "outside_snow",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 16,
+    "y": 96
+  },
+  {
+    "key": "outside_snow_alt",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 32,
+    "y": 96
+  },
+  {
+    "key": "path",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 48,
+    "y": 96
+  }
+]

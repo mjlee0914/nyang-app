@@ -1,0 +1,38 @@
+[
+  {
+    "key": "desk",
+    "footW": 2,
+    "footH": 1,
+    "w": 32,
+    "h": 24,
+    "x": 0,
+    "y": 0
+  },
+  {
+    "key": "bookshelf",
+    "footW": 2,
+    "footH": 1,
+    "w": 32,
+    "h": 39,
+    "x": 32,
+    "y": 0
+  },
+  {
+    "key": "armchair",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 24,
+    "x": 64,
+    "y": 0
+  },
+  {
+    "key": "plant",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 22,
+    "x": 80,
+    "y": 0
+  }
+]

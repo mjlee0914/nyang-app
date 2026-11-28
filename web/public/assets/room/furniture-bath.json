@@ -1,0 +1,38 @@
+[
+  {
+    "key": "shower",
+    "footW": 2,
+    "footH": 2,
+    "w": 32,
+    "h": 42,
+    "x": 0,
+    "y": 0
+  },
+  {
+    "key": "shower_front",
+    "footW": 2,
+    "footH": 2,
+    "w": 32,
+    "h": 42,
+    "x": 32,
+    "y": 0
+  },
+  {
+    "key": "bathtub",
+    "footW": 3,
+    "footH": 2,
+    "w": 48,
+    "h": 36,
+    "x": 64,
+    "y": 0
+  },
+  {
+    "key": "bath_front",
+    "footW": 3,
+    "footH": 2,
+    "w": 48,
+    "h": 36,
+    "x": 112,
+    "y": 0
+  }
+]

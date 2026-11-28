@@ -46,6 +46,11 @@ do $$ begin
   begin perform public.claim_together((select v from t where k='room')::uuid); raise exception 'FAIL friend together';
   exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
 end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select public.claim_daily();
+do $$ begin begin perform public.buy_item('furniture:sleigh'); raise exception 'FAIL sleigh without coins'; exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
+select public.buy_item('furniture:snow_globe');
+update public.rooms set layout = '[["bed",3,4],["snow_globe",9,8]]' where id = (select v from t where k='room')::uuid;
 reset role;
 select 'ALL LIVE TESTS PASSED' as result,
   (select skin from public.rooms limit 1) as skin,

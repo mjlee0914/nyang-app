@@ -1,0 +1,58 @@
+[
+  {
+    "key": "sleigh",
+    "price": 350,
+    "season": "christmas",
+    "available_from": null,
+    "available_until": null
+  },
+  {
+    "key": "gingerbread_house",
+    "price": 120,
+    "season": "christmas",
+    "available_from": null,
+    "available_until": null
+  },
+  {
+    "key": "candy_lamp",
+    "price": 120,
+    "season": "christmas",
+    "available_from": null,
+    "available_until": null
+  },
+  {
+    "key": "xmas_table",
+    "price": 300,
+    "season": "christmas",
+    "available_from": null,
+    "available_until": null
+  },
+  {
+    "key": "present_pile",
+    "price": 150,
+    "season": "christmas",
+    "available_from": null,
+    "available_until": null
+  },
+  {
+    "key": "reindeer_plush",
+    "price": 100,
+    "season": "christmas",
+    "available_from": null,
+    "available_until": null
+  },
+  {
+    "key": "wreath_door",
+    "price": 100,
+    "season": "christmas",
+    "available_from": null,
+    "available_until": null
+  },
+  {
+    "key": "snow_globe",
+    "price": 80,
+    "season": "christmas",
+    "available_from": null,
+    "available_until": null
+  }
+]

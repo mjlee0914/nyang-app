@@ -1,0 +1,74 @@
+[
+  {
+    "key": "sleigh",
+    "footW": 2,
+    "footH": 2,
+    "w": 32,
+    "h": 32,
+    "x": 0,
+    "y": 0
+  },
+  {
+    "key": "gingerbread_house",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 20,
+    "x": 32,
+    "y": 0
+  },
+  {
+    "key": "candy_lamp",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 33,
+    "x": 48,
+    "y": 0
+  },
+  {
+    "key": "xmas_table",
+    "footW": 3,
+    "footH": 2,
+    "w": 48,
+    "h": 32,
+    "x": 0,
+    "y": 33
+  },
+  {
+    "key": "present_pile",
+    "footW": 2,
+    "footH": 1,
+    "w": 32,
+    "h": 23,
+    "x": 48,
+    "y": 33
+  },
+  {
+    "key": "reindeer_plush",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 19,
+    "x": 80,
+    "y": 33
+  },
+  {
+    "key": "wreath_door",
+    "footW": 1,
+    "footH": 2,
+    "w": 16,
+    "h": 32,
+    "x": 0,
+    "y": 65
+  },
+  {
+    "key": "snow_globe",
+    "footW": 1,
+    "footH": 1,
+    "w": 16,
+    "h": 16,
+    "x": 16,
+    "y": 65
+  }
+]

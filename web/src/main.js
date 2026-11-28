@@ -180,7 +180,7 @@ async function room(id) {
   const hb = setInterval(() => api.heartbeat().catch(() => {}), 60000); api.heartbeat().catch(() => {});
   const tg = iAmResident && setInterval(() => api.claimTogether(id).then((c) => c != null && setCoins(c, L().together_bonus)).catch(() => {}), 300000);
   // web-only idle detection (extension does this better): no input for 10 min → idle
-  let idleT, idle = false; const bump = () => { clearTimeout(idleT); if (idle) { idle = false; api.setAuto('other').catch(() => {}); } idleT = setTimeout(() => { idle = true; api.setAuto('idle').catch(() => {}); }, 600000); };
+  let idleT, idle = stat[me.id]?.auto === 'idle'; const bump = () => { clearTimeout(idleT); if (idle) { idle = false; api.setAuto('other').catch(() => {}); } idleT = setTimeout(() => { idle = true; api.setAuto('idle').catch(() => {}); }, 600000); };
   frame.addEventListener('load', () => ['mousemove', 'keydown', 'pointerdown'].forEach((ev) => frame.contentWindow.addEventListener(ev, bump)));
   bump();
   cleanup = () => { sub.close(); clearInterval(hb); clearInterval(tg); clearTimeout(idleT); removeEventListener('message', onMsg); };

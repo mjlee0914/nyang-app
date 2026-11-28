@@ -52,6 +52,11 @@ do $$ begin begin perform public.buy_item('furniture:sleigh'); raise exception '
 select public.buy_item('furniture:snow_globe');
 update public.rooms set layout = '[["bed",3,4],["snow_globe",9,8]]' where id = (select v from t where k='room')::uuid;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+update public.rooms set bgm = 'floating' where id = (select v from t where k='room')::uuid;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+update public.rooms set bgm = 'ask' where id = (select v from t where k='room')::uuid;   -- friend: RLS → 0 rows
+do $$ begin if (select bgm from public.rooms limit 1) <> 'floating' then raise exception 'FAIL friend changed bgm'; end if; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 update public.profiles set bio = '보고싶다 💕', country = 'SE', timezone = 'Europe/Stockholm' where id = auth.uid();
 do $$ begin begin update public.profiles set bio = repeat('x', 41) where id = auth.uid(); raise exception 'FAIL bio too long';
   exception when check_violation then null; end; end $$;

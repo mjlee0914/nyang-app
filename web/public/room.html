@@ -97,7 +97,12 @@ body{font-family:'DotGothic16','Gaegu',system-ui,sans-serif;font-size:13px;color
 .player .mq span{display:inline-block;padding-left:100%;animation:mq 9s linear infinite}
 .player.off .mq span{animation-play-state:paused}
 @keyframes mq{to{transform:translateX(-100%)}}
-.vol{display:flex;gap:2px;margin-top:4px}.vol i{flex:1;height:3px;background:#f27a3a}.vol i:nth-child(n+7){background:#ddd}
+.vol{display:flex;gap:2px;margin-top:4px;cursor:pointer;padding:3px 0}.vol i{flex:1;height:4px;background:#ddd;border-radius:1px}.vol i.on{background:#f27a3a}
+.bgmw{margin-top:auto;border-top:1px dotted #ccc;padding-top:8px;display:flex;flex-direction:column;gap:4px}
+.bgmh{display:flex;justify-content:space-between;font-size:12px;color:var(--accent)}.bgmh b{font-weight:400;color:var(--orange);font-size:11px}
+.player button{font-size:11px;letter-spacing:-2px}.player #playBtn{width:16px;letter-spacing:0}
+.bgmsel{width:100%;font:inherit;font-size:11px;border:1px solid #c9d1d9;border-radius:4px;padding:2px;background:#fff;color:#555}
+body.guest .bgmsel,body.guest #nextBtn{display:none}
 .surf{width:100%;font:inherit;font-size:12px;border:2px solid #555;border-radius:4px;padding:4px;background:#fff}
 .g2{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .b{font-family:'Gaegu',sans-serif;font-size:15px;line-height:1.05;border:1px solid #d7dde3;background:#fff;padding:3px 3px;border-radius:4px;cursor:pointer;color:#444}
@@ -196,6 +201,10 @@ input,textarea{cursor:text;animation:none}
     <label class="ctry"><span id="ctryL"></span><select id="ctry"></select></label>
     <div class="dday"><span data-i="dday"></span><b id="ddayN">D-27</b><small id="ddayDate"></small><button class="ddb" id="ddayBtn" type="button"></button><input type="date" id="ddayIn" class="ddin"></div>
     <div class="pstat" id="pstat"></div>
+    <div class="bgmw"><div class="bgmh"><span>🎵 BGM</span><b id="bgmN">1/4</b></div>
+     <div class="player off" id="player"><button id="playBtn" type="button" aria-label="play">▶</button><div class="mq"><span id="bgmT"></span></div><button id="nextBtn" type="button" aria-label="next">▶▶</button></div>
+     <div class="vol" id="vol"></div>
+     <select class="bgmsel" id="bgmSel"></select></div>
    </aside>
    <main class="page pageR">
     <section class="pg on" id="pg-home">
@@ -760,7 +769,7 @@ function applyLang(){document.documentElement.lang=lang;document.querySelectorAl
  document.querySelectorAll('[data-i]').forEach(el=>{const v=L()[el.dataset.i];if(typeof v==='string')el.textContent=v});
  $('brand').innerHTML='';const sm=document.createElement('small');sm.textContent=L().brand_s;$('brand').append(L().brand,sm);
  $('nick').textContent=L().me+' 🐾';$('msg').placeholder=L().placeholder;document.title=L().brand+' · '+L().brand_s;
- renderButtons();renderWhere();applyChat();renderEdit();renderHouse();renderCy();renderGreet();if($('onboard').classList.contains('show'))openOnboard();renderPage()}
+ renderButtons();renderWhere();applyChat();renderEdit();renderHouse();renderCy();renderGreet();if(typeof bgmRender==='function')bgmRender();if($('onboard').classList.contains('show'))openOnboard();renderPage()}
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('nyang-lang',lang)}catch(e){}applyLang();addLog(null,lang==='ko'?'언어: 한국어':'Language: English',true)});
 
 // ===================== guestbook =====================
@@ -912,6 +921,27 @@ $('ctry').onchange=()=>{const c=COUNTRIES.find(x=>x[0]===$('ctry').value);if(!c)
  renderGreet();renderWhere();if(tabOn==='profile')renderProfile();flash((lang==='ko'?'나라를 바꿨어요: ':'Country set: ')+c[2]+' '+(lang==='ko'?c[3]:c[4]))};
 try{const cc=localStorage.getItem('nyang-country');const c=cc&&COUNTRIES.find(x=>x[0]===cc);if(c&&!LIVE){me.tz=c[1];me.country=c[0]}}catch(e){}
 
+// ---- BGM (Cyworld-style): room owner picks the track, everyone can turn it on/off locally
+const BGM=[{id:'smooth',file:'assets/bgm/lofizoo-smooth.mp3',t:'Smooth',a:'lofizoo'},{id:'ask',file:'assets/bgm/lofizoo-ask.mp3',t:'Ask',a:'lofizoo'},
+ {id:'relaxed',file:'assets/bgm/tunetank-relaxed-lofi.mp3',t:'Relaxed Lofi',a:'Tunetank'},{id:'floating',file:'assets/bgm/purrplecat-floating-to-my-bedroom.mp3',t:'Floating to My Bedroom',a:'Purrple Cat'}];
+const audio=new Audio();audio.loop=true;audio.preload='none';
+let bgmId='smooth',bgmOn=true,bgmVol=6;try{bgmId=localStorage.getItem('nyang-bgm')||'smooth';bgmOn=localStorage.getItem('nyang-bgm-on')!=='0';const v=+localStorage.getItem('nyang-bgm-vol');if(v>=0&&v<=10&&localStorage.getItem('nyang-bgm-vol')!==null)bgmVol=v}catch(e){}
+const bgmTrack=()=>BGM.find(b=>b.id===bgmId)||BGM[0];
+function bgmRender(){const t=bgmTrack(),i=BGM.indexOf(t);$('bgmT').textContent='♪ '+t.a+' - '+t.t;$('bgmN').textContent=(i+1)+'/'+BGM.length;
+ const playing=!audio.paused;$('player').classList.toggle('off',!playing);$('playBtn').textContent=playing?'❚❚':'▶';$('playBtn').title=playing?(lang==='ko'?'끄기':'Pause'):(lang==='ko'?'켜기':'Play');
+ $('nextBtn').title=lang==='ko'?'다음 곡':'Next';const v=$('vol');v.innerHTML='';for(let k=1;k<=10;k++){const e=document.createElement('i');if(k<=bgmVol)e.className='on';e.onclick=ev=>{ev.stopPropagation();bgmVol=k===bgmVol?k-1:k;audio.volume=bgmVol/10*0.6;try{localStorage.setItem('nyang-bgm-vol',bgmVol)}catch(x){}bgmRender()};v.append(e)}
+ const sel=$('bgmSel');sel.innerHTML='';for(const b of BGM){const o=document.createElement('option');o.value=b.id;o.textContent='♪ '+b.t+' — '+b.a;if(b.id===bgmId)o.selected=true;sel.append(o)}}
+function bgmLoad(id,keepPlaying){const was=!audio.paused;bgmId=id;const t=bgmTrack();if(!audio.src.endsWith(t.file)){audio.src=t.file;audio.volume=bgmVol/10*0.6;if(was||keepPlaying)audio.play().catch(()=>{})}bgmRender()}
+function bgmSet(id){if(LIVE&&LV.guest)return;bgmLoad(id,true);if(LIVE)call('updateRoom',[LV.roomId,{bgm:id}]).catch(liveErr);else try{localStorage.setItem('nyang-bgm',id)}catch(e){}}
+$('playBtn').onclick=()=>{if(!audio.src)bgmLoad(bgmId);if(audio.paused){audio.play().then(bgmRender).catch(()=>{});bgmOn=true}else{audio.pause();bgmOn=false}try{localStorage.setItem('nyang-bgm-on',bgmOn?'1':'0')}catch(e){}bgmRender()};
+$('nextBtn').onclick=()=>{const i=BGM.indexOf(bgmTrack());bgmSet(BGM[(i+1)%BGM.length].id)};
+$('bgmSel').onchange=()=>bgmSet($('bgmSel').value);
+audio.addEventListener('play',bgmRender);audio.addEventListener('pause',bgmRender);
+// browsers block sound until the first click/key — start then if BGM is on
+const bgmKick=()=>{removeEventListener('pointerdown',bgmKick,true);removeEventListener('keydown',bgmKick,true);if(bgmOn&&audio.paused){if(!audio.src)bgmLoad(bgmId);audio.play().catch(()=>{})}};
+addEventListener('pointerdown',bgmKick,true);addEventListener('keydown',bgmKick,true);
+bgmRender();
+
 // ---- big view (overlay + real fullscreen when allowed) / Cyworld-style popup window
 function setBig(on){const m=$('mroom');m.classList.toggle('big',on);if(on){try{const r=m.requestFullscreen&&m.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
  else if(document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}}
@@ -946,7 +976,7 @@ function setRoster(others,fresh){
   applyLook(c,o);if(isNew){if(fresh||o.role==='resident'){resetCat(c,(10+Math.random()*10)*TS,(12+Math.random()*4)*TS);liveStatus(c,o.status);placeAtSlot(c)}else{resetCat(c,15.5*TS,18.7*TS);routeTo(c,15.5*TS,16*TS)}}}
  cats=[me,...Object.values(LV.uidCat)];CATC_CLEAR();renderButtons();renderWhere();renderHouse()}
 function liveApplyRoom(r,first){
- if(r.name){roomName=r.name}if(r.meet_date)meetDate=r.meet_date;if(r.skin&&SKINS[r.skin]){skin=r.skin;applySkin()}
+ if(r.name){roomName=r.name}if(r.meet_date)meetDate=r.meet_date;if(r.bgm&&r.bgm!==bgmId&&BGM.some(b=>b.id===r.bgm))bgmLoad(r.bgm,false);if(r.skin&&SKINS[r.skin]){skin=r.skin;applySkin()}
  if(Array.isArray(r.layout)&&r.layout.length&&!edit.on){const sig=JSON.stringify(r.layout);if(sig!==LV.layoutSig){LV.layoutSig=sig;items=r.layout.filter(a=>FUR[a[0]]).map(([id,x,y])=>({uid:uidc++,id,x,y}));refreshSlots()}}
  else if(first&&(!Array.isArray(r.layout)||!r.layout.length)&&!LV.guest){resetLayout();liveSaveLayout()}
  renderHouse();renderDday();if(tabOn==='profile')renderProfile()}

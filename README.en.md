@@ -35,7 +35,9 @@ A top-down, RPG Maker–style pixel room, wrapped in a diary UI inspired by 2000
 | 🚪 **Visit friends** | Drop by another couple's room with an invite code (look around + sign the guestbook) |
 | 🪙 **Coins** | +50 daily check-in, +10 every 30 minutes you're online together (max 80/day) |
 | 🛍️ **Shop** | Fur colors · 6 minihompy skins · outfits · 15 Christmas furniture pieces (🎄 on sale until Jan 7) |
-| 🖼️ **Big view · New window** | Blow the miniroom up to full screen, or pop the minihompy out into its own window, Cyworld-style |
+| 🎵 **BGM** | A Cyworld-style BGM player. Pick from 4 tracks · on/off · volume; the track is saved as the room's BGM so you both hear it |
+| 🖼️ **Big view · New window** | Blow the miniroom up to full screen, or pop the minihompy out into its own 1024×768 window, Cyworld-style |
+| ⚙️ **Settings tab** | Copy the partner code · friend invite code, language, room list · log out |
 | 🖱️ **Cat cursor · favicon** | A pixel cursor that wags its tail, and a cat-face tab icon |
 | 🌐 **KO / EN** | Switch between Korean and English |
 
@@ -80,9 +82,17 @@ Fur colors (🪙300), 6 minihompy skins (🪙200), 10 outfits (2 starter outfits
 <img src="docs/media/skins.png" width="900" alt="Blossom, Christmas and Night sky skins">
 
 ### 🖼️ Big view · ↗ New window
-**⤢ Big view** blows the miniroom up to fill the screen (true fullscreen when allowed); **↗ New window** opens the minihompy in its own popup, just like Cyworld. Both stay live.
+After logging in, your room opens straight into the full-screen minihompy. **⤢ Big view** blows the miniroom up to fill the screen (true fullscreen when allowed); **↗ New window** opens the minihompy in its own small popup window (1024×768), just like Cyworld. Both stay live.
 
 <img src="docs/media/bigview.png" width="700" alt="Miniroom big view">
+
+### 🎵 BGM
+The Cyworld-style player at the bottom left: ▶/❚❚ on/off, ▶▶ next track, a 10-step volume bar and a track list. The pick is saved to the room so you both hear the same song (visiting friends can't change it). Browsers only allow playback after your first click. Music from [Pixabay](https://pixabay.com) — full credits in [`docs/CREDITS.md`](docs/CREDITS.md).
+
+### ⚙️ Settings tab
+The codes, back button and log out that used to sit in a top bar now live in the **Settings** tab on the right. If your partner hasn't joined yet, the tab opens automatically when you enter so you can copy the partner code; once they join it shows "Living with · their local time" instead.
+
+<img src="docs/media/settings.png" width="520" alt="Settings tab">
 
 ### 🖱️ Cat cursor
 A tail-wagging cat arrow by default, a cat paw over buttons, and a loading ring while saving.
@@ -122,6 +132,7 @@ supabase/
     0003_christmas2.sql        8 more Christmas furniture items
     0004_xmas_sale_period.sql  Christmas sale period (until 2027-01-07)
     0005_profile_bio_country.sql  one-line intro · country
+    0006_room_bgm.sql          room BGM
   seed.sql                     shop catalog (outfits · skins)
   SETUP_ALL.sql                0001 + seed in one file (for the SQL Editor)
   tests/                       security tests on a throwaway Postgres
@@ -144,7 +155,7 @@ docs/
 
 1. Create a project at [supabase.com](https://supabase.com) (Data API on, auto-grant for new tables off, auto RLS on)
 2. In the **SQL Editor**, run each once, in order:
-   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql`
+   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql`
 3. **Authentication → Sign In / Providers → Email**: enable Email and **turn off Confirm email** (v1 uses ID + password, no email verification)
 4. **Authentication → URL Configuration**: Site URL `http://localhost:5173` (add your deployed URL later)
 
@@ -183,7 +194,7 @@ Deploying to Vercel (Root Directory `web`) and the beta checklist are in [`docs/
 bash supabase/tests/run.sh
 ```
 
-Spins up a throwaway Postgres with Supabase stubs + migrations 0001–0005 + seed and checks: outsiders blocked, private notes, coin tampering, double purchases, wearing/placing things you don't own, partner-code reuse, nothing stored when detection is off, daily check-in once a day, 30-minute together cooldown, sale period end, intro length limit → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
+Spins up a throwaway Postgres with Supabase stubs + migrations 0001–0006 + seed and checks: outsiders blocked, private notes, coin tampering, double purchases, wearing/placing things you don't own, partner-code reuse, nothing stored when detection is off, daily check-in once a day, 30-minute together cooldown, sale period end, intro length limit → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
 
 ## 🗺️ Roadmap
 
@@ -194,6 +205,7 @@ Spins up a throwaway Postgres with Supabase stubs + migrations 0001–0005 + see
 - [x] Live miniroom (status · movement · chat · sleep together · guestbook · diary · photos · furniture · shop · friend rooms)
 - [x] Coins (daily · together), extension ↔ web auto session hand-off
 - [x] One-line intro · country picker · big view / new window
+- [x] BGM player · Settings tab · full-screen minihompy after login
 - [ ] Deploy (Vercel) → beta with Eden and friends
 - [ ] 🎄 Christmas launch on 12/25
 - [ ] After launch: email/Google login, modularize the miniroom code, furniture expansion · Seollal · Valentine's packs

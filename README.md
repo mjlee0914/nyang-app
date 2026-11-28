@@ -118,7 +118,7 @@ docs/
 
 1. [supabase.com](https://supabase.com)에서 새 프로젝트 생성
 2. **SQL Editor**에서 `supabase/migrations/0001_init.sql` → `supabase/seed.sql` 순서로 실행
-3. **Authentication → Providers**에서 Email (선택: Google) 활성화
+3. **Authentication → Sign In / Providers → Email**: Email 켜고 **Confirm email 끄기** (v1은 아이디+비밀번호 로그인, 메일 인증 없음)
 4. **Authentication → URL Configuration**의 Site URL에 `http://localhost:5173` 추가
 
 ### 2. 웹앱

@@ -6,8 +6,17 @@ const EXT_ID = import.meta.env.VITE_EXTENSION_ID;
 const ok = ({ data, error }) => { if (error) throw error; return data; };
 
 // ---------------------------------------------------------------- auth
-export const signInWithGoogle = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
-export const signInWithEmail = (email) => sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } });
+// v1 (개발 단계): 아이디 + 비밀번호. 실제 메일은 안 쓰고 내부적으로 가짜 이메일로 바꿔서 Supabase Auth에 넣는다.
+// Supabase 대시보드에서 Authentication → Email → "Confirm email" 을 꺼야 바로 로그인된다.
+// TODO(정식 출시 전): 진짜 이메일 or Google 로그인으로 교체 (지금 방식은 비밀번호 찾기가 안 됨)
+const FAKE_DOMAIN = 'users.nyang.zip';
+const toEmail = (id) => `${String(id).trim().toLowerCase()}@${FAKE_DOMAIN}`;
+export const ID_RULE = /^[a-z0-9_]{3,20}$/;   // 영문 소문자·숫자·밑줄 3~20자
+export async function signUp(id, password, nickname) {
+  if (!ID_RULE.test(String(id).trim().toLowerCase())) throw new Error('아이디는 영문 소문자·숫자·_ 3~20자');
+  return ok(await sb.auth.signUp({ email: toEmail(id), password, options: { data: { nickname: nickname || id, login_id: id } } }));
+}
+export const signIn = async (id, password) => ok(await sb.auth.signInWithPassword({ email: toEmail(id), password }));
 export const signOut = async () => { tellExtension({ type: 'signout' }); await sb.auth.signOut(); };
 export const me = async () => (await sb.auth.getUser()).data.user;
 

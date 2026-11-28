@@ -12,7 +12,7 @@ export const T = {
     st: { cook: '🍳 요리 중', eat: '🍚 밥 먹는 중', dish: '🍽️ 설거지 중', shower: '🚿 샤워 중', bath: '🛁 목욕 중', workout: '🏋️ 운동 중', run: '🏃 러닝 중', dance: '💃 춤추는 중', read: '📖 책 읽는 중', groom: '🧼 그루밍 중', sleep: '😴 자러 감' },
     au: { coding: '💻 코딩', video: '📺 영상', social: '💬 SNS', music: '🎵 음악', reading: '📖 독서', other: '🐾 산책', idle: '💤 잠수' },
     err: { 'Invalid login credentials': '아이디나 비밀번호가 달라요', 'User already registered': '이미 있는 아이디예요', 'bad code': '코드가 맞지 않아요', 'room full': '이미 두 명이 다 찬 방이에요' },
-    tz: '시간대', daily: '🪙 +50 출석 체크!', together_bonus: '💕 함께 접속 보너스 🪙 +10',
+    tz: '시간대', popup_blocked: '팝업이 막혔어요. 주소창 오른쪽에서 이 사이트 팝업을 허용해 주세요', daily: '🪙 +50 출석 체크!', together_bonus: '💕 함께 접속 보너스 🪙 +10',
   },
   en: {
     brand: 'NeighborNyang', login: 'Log in', signup: 'Sign up', id: 'ID', pw: 'Password', nick: 'Nickname',
@@ -27,7 +27,7 @@ export const T = {
     st: { cook: '🍳 Cooking', eat: '🍚 Eating', dish: '🍽️ Dishes', shower: '🚿 Shower', bath: '🛁 Bath', workout: '🏋️ Workout', run: '🏃 Running', dance: '💃 Dancing', read: '📖 Reading', groom: '🧼 Grooming', sleep: '😴 Sleeping' },
     au: { coding: '💻 Coding', video: '📺 Video', social: '💬 Social', music: '🎵 Music', reading: '📖 Reading', other: '🐾 Wandering', idle: '💤 Away' },
     err: { 'Invalid login credentials': 'Wrong ID or password', 'User already registered': 'That ID is taken', 'bad code': "That code doesn't match", 'room full': 'That room already has two residents' },
-    tz: 'Time zone', daily: '🪙 +50 daily check-in!', together_bonus: '💕 Together bonus 🪙 +10',
+    tz: 'Time zone', popup_blocked: 'Popup blocked — allow popups for this site', daily: '🪙 +50 daily check-in!', together_bonus: '💕 Together bonus 🪙 +10',
   },
 };
 export let lang = localStorage.getItem('nyang-lang') || (navigator.language.startsWith('ko') ? 'ko' : 'en');

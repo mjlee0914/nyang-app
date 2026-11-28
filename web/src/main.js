@@ -90,7 +90,7 @@ const CALLS = { postGuestbook: api.postGuestbook, markGuestbookRead: api.markGue
   uploadPhoto: api.uploadPhoto, updateRoom: api.updateRoom, setRoomSkin: api.setRoomSkin, buyItem: api.buyItem, pickColor: api.pickColor,
   equipOutfit: api.equipOutfit, equipAcc: api.equipAcc, joinWithCode: api.joinWithCode, updateProfile: api.updateProfile };
 
-async function room(id) {
+async function room(id, popup = false) {
   const data = await api.loadRoom(id);
   const prof = Object.fromEntries(data.profiles.map((p) => [p.id, p]));
   const stat = Object.fromEntries(data.statuses.map((s) => [s.user_id, s]));
@@ -103,7 +103,7 @@ async function room(id) {
   const homeRoom = rooms.find((r) => r.role === 'resident')?.rooms.id || null;
   const friendRooms = rooms.filter((r) => r.role === 'friend').map((r) => ({ id: r.rooms.id, name: r.rooms.name }));
 
-  const frame = h('iframe', { class: 'miniroom', src: '/room.html?live&v=' + Date.now(), title: data.room.name });
+  const frame = h('iframe', { class: 'miniroom' + (popup ? ' popup' : ''), src: '/room.html?live' + (popup ? '&popup' : '') + '&v=' + Date.now(), title: data.room.name, allow: 'fullscreen', allowfullscreen: true });
   const send = (msg) => frame.contentWindow?.postMessage({ nyang: 1, ...msg }, location.origin);
   const look = (uid) => { const p = prof[uid] || {}; const st = stat[uid];
     return { uid, role: members[uid], name: p.nickname || '…', color: p.cat_color, outfit: strip(p.outfit_id, /^outfit:/), acc: strip(p.acc_id, /^acc:/), tz: p.timezone, country: p.country, bio: p.bio,
@@ -122,7 +122,9 @@ async function room(id) {
   const inviteRow = iAmResident && partnerId() && h('span', { class: 'pt' }, L().invite_code, ' ', h('code', {}, data.room.invite_code));
   const pdot = h('i', { class: 'dot' });
   cleanup?.(); cleanup = null;
-  app.replaceChildren(h('div', { class: 'roomwrap' },
+  document.body.classList.toggle('popup', popup);
+  if (popup) { document.title = data.room.name + ' · ' + L().brand; app.replaceChildren(frame); }
+  else app.replaceChildren(h('div', { class: 'roomwrap' },
     h('div', { class: 'roombar' }, h('button', { onclick: () => (location.hash = '#/') }, L().back),
       partnerId() && h('span', { class: 'pt' }, pdot, nameOf(partnerId()), ' · 🕐 ', localTime(prof[partnerId()]?.timezone)),
       inviteRow, h('span', { class: 'coins', id: 'coinsTop' }, '🪙 ', profile.coins), h('button', { onclick: logout }, L().logout)),
@@ -142,7 +144,8 @@ async function room(id) {
       else if (d.type === 'chat') await api.sendChat(id, d.text);
       else if (d.type === 'move') sub.move(d.x, d.y);
       else if (d.type === 'emote') sub.emote(d.k);
-      else if (d.type === 'goto') location.hash = '#/room/' + d.room;
+      else if (d.type === 'goto') location.hash = '#/room/' + d.room + (popup ? '/popup' : '');
+      else if (d.type === 'popup') { const w = open(location.origin + location.pathname + '#/room/' + id + '/popup', 'nyang-' + id, 'width=1180,height=840,menubar=no,toolbar=no,location=no,status=no,resizable=yes'); if (!w) toast(L().popup_blocked); else w.focus(); }
       else if (d.type === 'call') {
         const fn = CALLS[d.fn];
         try { if (!fn) throw new Error('not allowed'); const value = await fn(...(d.args || []));
@@ -193,8 +196,8 @@ async function logout() { cleanup?.(); await api.signOut(); me = profile = null;
 async function route() {
   if (!me) return authScreen();
   if (!profile.cat_color) return pickScreen();
-  const m = location.hash.match(/^#\/room\/([0-9a-f-]{36})/);
-  try { if (m) await room(m[1]); else await lobby(); } catch (x) { toast(errText(x)); if (m) location.hash = '#/'; }
+  const m = location.hash.match(/^#\/room\/([0-9a-f-]{36})(\/popup)?/);
+  try { if (m) await room(m[1], !!m[2]); else { document.body.classList.remove('popup'); await lobby(); } } catch (x) { toast(errText(x)); if (m) location.hash = '#/'; }
 }
 async function boot() {
   me = await api.me();

@@ -52,6 +52,11 @@ do $$ begin begin perform public.buy_item('furniture:sleigh'); raise exception '
 select public.buy_item('furniture:snow_globe');
 update public.rooms set layout = '[["bed",3,4],["snow_globe",9,8]]' where id = (select v from t where k='room')::uuid;
 reset role;
+do $$ begin if (select count(*) from public.catalog where available_until = '2027-01-07 23:59:59+09') < 12 then raise exception 'FAIL sale period'; end if; end $$;
+update public.catalog set available_until = now() - interval '1 day' where id = 'furniture:gift_blue';
+set role authenticated;
+do $$ begin begin perform public.buy_item('furniture:gift_blue'); raise exception 'FAIL bought after sale end'; exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
+reset role;
 select 'ALL LIVE TESTS PASSED' as result,
   (select skin from public.rooms limit 1) as skin,
   (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a') as myungji_coins;

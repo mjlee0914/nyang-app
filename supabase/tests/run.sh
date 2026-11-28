@@ -12,5 +12,6 @@ $P -f $H/../migrations/0001_init.sql
 $P -f $H/../seed.sql
 $P -f $H/../migrations/0002_live.sql
 $P -f $H/../migrations/0003_christmas2.sql
+$P -f $H/../migrations/0004_xmas_sale_period.sql
 cat $H/rls_test.sql $H/live_test.sql > $D/all.sql
 $P -f $D/all.sql

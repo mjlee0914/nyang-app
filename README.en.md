@@ -82,7 +82,7 @@ npm run dev             # http://localhost:5173
 
 ### 3. Chrome extension
 
-1. Put your Supabase URL and anon key in `extension/config.js`
+1. Run `cp extension/config.example.js extension/config.js`, then put your Supabase URL and anon key in `config.js`
 2. Go to `chrome://extensions` → enable Developer mode → **Load unpacked** → select `extension/`
 3. Copy the extension ID shown and set it as `VITE_EXTENSION_ID` in `web/.env`
 

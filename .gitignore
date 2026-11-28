@@ -10,3 +10,6 @@ supabase/.temp/
 
 # editor history (SpecStory)
 .specstory/
+
+# extension secrets (copy from config.example.js)
+extension/config.js

@@ -103,7 +103,7 @@ async function room(id, popup = false) {
   const homeRoom = rooms.find((r) => r.role === 'resident')?.rooms.id || null;
   const friendRooms = rooms.filter((r) => r.role === 'friend').map((r) => ({ id: r.rooms.id, name: r.rooms.name }));
 
-  const frame = h('iframe', { class: 'miniroom' + (popup ? ' popup' : ''), src: '/room.html?live' + (popup ? '&popup' : '') + '&v=' + Date.now(), title: data.room.name, allow: 'fullscreen', allowfullscreen: true });
+  const frame = h('iframe', { class: 'miniroom popup', src: '/room.html?live' + (popup ? '&popup' : '') + '&v=' + Date.now(), title: data.room.name, allow: 'fullscreen; clipboard-write', allowfullscreen: true });
   const send = (msg) => frame.contentWindow?.postMessage({ nyang: 1, ...msg }, location.origin);
   const look = (uid) => { const p = prof[uid] || {}; const st = stat[uid];
     return { uid, role: members[uid], name: p.nickname || '…', color: p.cat_color, outfit: strip(p.outfit_id, /^outfit:/), acc: strip(p.acc_id, /^acc:/), tz: p.timezone, country: p.country, bio: p.bio,
@@ -115,20 +115,12 @@ async function room(id, popup = false) {
   const withUrls = async (rows) => { const urls = await api.photoUrls(rows.map((r) => r.path)).catch(() => ({})); return rows.filter((r) => urls[r.path]).map((r) => ({ url: urls[r.path], created_at: r.created_at })); };
   const gbOut = (r) => ({ id: r.id, author: r.author_id, name: nameOf(r.author_id), color: prof[r.author_id]?.cat_color, body: r.body, secret: r.secret, created_at: r.created_at });
 
-  const codeBox = (label, val) => val && h('div', { class: 'codebox' }, h('span', {}, label), h('code', {}, val),
-    h('button', { onclick: () => navigator.clipboard?.writeText(val).then(() => toast(L().copied)) }, L().copy));
-  const codes = iAmResident && !partnerId() && h('div', { class: 'codes' }, h('b', {}, L().waiting),
-    codeBox(L().partner_code, data.room.partner_code), codeBox(L().invite_code, data.room.invite_code));
-  const inviteRow = iAmResident && partnerId() && h('span', { class: 'pt' }, L().invite_code, ' ', h('code', {}, data.room.invite_code));
-  const pdot = h('i', { class: 'dot' });
+  // codes / back / logout now live in the minihompy's 설정 tab (room.html)
+  const pdot = { className: '' };
   cleanup?.(); cleanup = null;
-  document.body.classList.toggle('popup', popup);
-  if (popup) { document.title = data.room.name + ' · ' + L().brand; app.replaceChildren(frame); }
-  else app.replaceChildren(h('div', { class: 'roomwrap' },
-    h('div', { class: 'roombar' }, h('button', { onclick: () => (location.hash = '#/') }, L().back),
-      partnerId() && h('span', { class: 'pt' }, pdot, nameOf(partnerId()), ' · 🕐 ', localTime(prof[partnerId()]?.timezone)),
-      inviteRow, h('span', { class: 'coins', id: 'coinsTop' }, '🪙 ', profile.coins), h('button', { onclick: logout }, L().logout)),
-    codes, frame));
+  document.body.classList.add('popup');
+  document.title = data.room.name + ' · ' + L().brand;
+  app.replaceChildren(frame);
   const setCoins = (c, msg) => { if (c == null) return; profile.coins = c; const el = document.getElementById('coinsTop'); if (el) el.textContent = '🪙 ' + c; send({ type: 'coins', coins: c, toast: msg }); };
 
   // iframe → app
@@ -138,12 +130,15 @@ async function room(id, popup = false) {
     try {
       if (d.type === 'ready') send({ type: 'init', lang, roomId: id, resident: iAmResident, me: look(me.id), others: others(), room: data.room,
         gb: data.guestbook.map(gbOut), gbReadAt: data.gbReadAt, diary: withLikes(data.diary), photos: await withUrls(data.photos),
-        coins: profile.coins, owned, homeRoom, friendRooms, history: data.messages.slice(-20).map((m) => ({ uid: m.user_id, text: m.body })) });
+        coins: profile.coins, codes: iAmResident ? { partner: data.room.partner_code, invite: data.room.invite_code } : {}, owned, homeRoom, friendRooms, history: data.messages.slice(-20).map((m) => ({ uid: m.user_id, text: m.body })) });
       else if (d.type === 'manual') { stat[me.id] = { ...(stat[me.id] || { auto: 'other' }), manual: d.v }; await api.setManual(d.v); }
       else if (d.type === 'auto') await api.setAuto(d.v);
       else if (d.type === 'chat') await api.sendChat(id, d.text);
       else if (d.type === 'move') sub.move(d.x, d.y);
       else if (d.type === 'emote') sub.emote(d.k);
+      else if (d.type === 'nav') location.hash = '#/';
+      else if (d.type === 'logout') await logout();
+      else if (d.type === 'lang') setLang(d.v === 'en' ? 'en' : 'ko');
       else if (d.type === 'goto') location.hash = '#/room/' + d.room + (popup ? '/popup' : '');
       else if (d.type === 'popup') { const w = open(location.origin + location.pathname + '#/room/' + id + '/popup', 'nyang-' + id, 'width=1180,height=840,menubar=no,toolbar=no,location=no,status=no,resizable=yes'); if (!w) toast(L().popup_blocked); else w.focus(); }
       else if (d.type === 'call') {

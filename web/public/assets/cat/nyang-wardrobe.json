@@ -1,0 +1,71 @@
+{
+  "defaultOutfit": null,
+  "frameWidth": 24,
+  "frameHeight": 32,
+  "items": [
+    {
+      "id": "starter-blue-check",
+      "name": "하늘 체크 멜빵 원피스",
+      "group": "여아풍",
+      "starter": true,
+      "price": 0,
+      "sprite": "outfit-starter-blue-check.png"
+    },
+    {
+      "id": "starter-sailor",
+      "name": "남색 세일러 셔츠와 반바지",
+      "group": "남아풍",
+      "starter": true,
+      "price": 0,
+      "sprite": "outfit-starter-sailor.png"
+    },
+    {
+      "id": "cherry-gingham",
+      "name": "체리 깅엄 원피스",
+      "group": "여아풍",
+      "starter": false,
+      "price": 200,
+      "sprite": "outfit-cherry-gingham.png"
+    },
+    {
+      "id": "lavender-star",
+      "name": "라벤더 별 원피스",
+      "group": "여아풍",
+      "starter": false,
+      "price": 200,
+      "sprite": "outfit-lavender-star.png"
+    },
+    {
+      "id": "mint-cardigan",
+      "name": "민트 체크 카디건과 반바지",
+      "group": "남아풍",
+      "starter": false,
+      "price": 200,
+      "sprite": "outfit-mint-cardigan.png"
+    },
+    {
+      "id": "cocoa-knit",
+      "name": "코코아 니트와 머플러",
+      "group": "남아풍",
+      "starter": false,
+      "price": 250,
+      "sprite": "outfit-cocoa-knit.png"
+    },
+    {
+      "id": "snow-hood",
+      "name": "하늘색 보송 후드 코트",
+      "group": "공용",
+      "starter": false,
+      "price": 300,
+      "sprite": "outfit-snow-hood.png"
+    },
+    {
+      "id": "frog-hood",
+      "name": "연두 개구리 후드",
+      "group": "공용",
+      "starter": false,
+      "price": 300,
+      "sprite": "outfit-frog-hood.png"
+    }
+  ]
+}

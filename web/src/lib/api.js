@@ -1,0 +1,95 @@
+// 이웃집냥냥이 — data layer over Supabase. The canvas/UI from the demo calls only these functions.
+import { createClient } from '@supabase/supabase-js';
+
+export const sb = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
+const EXT_ID = import.meta.env.VITE_EXTENSION_ID;
+const ok = ({ data, error }) => { if (error) throw error; return data; };
+
+// ---------------------------------------------------------------- auth
+export const signInWithGoogle = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
+export const signInWithEmail = (email) => sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } });
+export const signOut = async () => { tellExtension({ type: 'signout' }); await sb.auth.signOut(); };
+export const me = async () => (await sb.auth.getUser()).data.user;
+
+// hand the session to the Chrome extension so it can report the site category
+function tellExtension(msg) {
+  if (!EXT_ID || !globalThis.chrome?.runtime?.sendMessage) return;
+  try { chrome.runtime.sendMessage(EXT_ID, msg, () => void chrome.runtime.lastError); } catch {}
+}
+sb.auth.onAuthStateChange((_e, session) => {
+  if (session) tellExtension({ type: 'session', session: {
+    access_token: session.access_token, refresh_token: session.refresh_token, expires_at: session.expires_at } });
+});
+
+// ---------------------------------------------------------------- profile & shop
+export const getProfile = async () => ok(await sb.from('profiles').select('*').eq('id', (await me()).id).single());
+export const updateProfile = async (patch /* {nickname, lang, timezone, tracking_enabled} */) =>
+  ok(await sb.from('profiles').update(patch).eq('id', (await me()).id));
+export const pickColor = (c) => sb.rpc('pick_color', { c }).then(ok);             // first pick free, then 🪙300
+export const catalog = () => sb.from('catalog').select('*').then(ok);
+export const inventory = () => sb.from('inventory').select('item_id').then(ok);
+export const buyItem = (item) => sb.rpc('buy_item', { item }).then(ok);          // returns new coin balance
+export const equipOutfit = (item /* null = no outfit */) => sb.rpc('equip_outfit', { item }).then(ok);
+
+// ---------------------------------------------------------------- rooms
+export const createRoom = (room_name, room_kind = 'couple') => sb.rpc('create_room', { room_name, room_kind }).then(ok);
+export const joinWithCode = (code) => sb.rpc('join_with_code', { code }).then(ok); // partner code → resident, invite code → friend
+export const rotateInvite = (r) => sb.rpc('rotate_invite', { r }).then(ok);
+export const myRooms = async () =>
+  ok(await sb.from('room_members').select('role, rooms(*)').eq('user_id', (await me()).id));
+export const updateRoom = (id, patch /* {name, skin, meet_date, layout} */) => sb.from('rooms').update(patch).eq('id', id).then(ok);
+
+// everything needed to draw a room in one go
+export async function loadRoom(roomId) {
+  const [room, members, messages, guestbook, diary, photos] = await Promise.all([
+    sb.from('rooms').select('*').eq('id', roomId).single().then(ok),
+    sb.from('room_members').select('role, user_id').eq('room_id', roomId).then(ok),
+    sb.from('messages').select('*').eq('room_id', roomId).order('created_at', { ascending: false }).limit(50).then(ok),
+    sb.from('guestbook').select('*').eq('room_id', roomId).order('created_at', { ascending: false }).limit(100).then(ok),
+    sb.from('diary').select('*, diary_likes(user_id)').eq('room_id', roomId).order('created_at', { ascending: false }).limit(100).then(ok),
+    sb.from('photos').select('*').eq('room_id', roomId).order('created_at', { ascending: false }).limit(60).then(ok),
+  ]);
+  const ids = members.map((m) => m.user_id);
+  const [profiles, statuses] = await Promise.all([
+    sb.from('profiles').select('id, nickname, cat_color, outfit_id, lang, timezone').in('id', ids).then(ok),
+    sb.from('statuses').select('*').in('user_id', ids).then(ok),
+  ]);
+  return { room, members, profiles, statuses, messages: messages.reverse(), guestbook, diary, photos };
+}
+
+// ---------------------------------------------------------------- writes
+export const setManual = (status /* null clears */) => sb.rpc('set_manual', { manual_status: status }).then(ok);
+export const setAuto = (cat) => sb.rpc('set_auto', { auto_status: cat }).then(ok);  // web fallback when no extension
+export const sendChat = (room_id, body) => sb.from('messages').insert({ room_id, body }).then(ok);
+export const postGuestbook = (room_id, body, secret = false) => sb.from('guestbook').insert({ room_id, body, secret }).then(ok);
+export const markGuestbookRead = (room_id) => sb.from('guestbook_reads').upsert({ room_id, read_at: new Date().toISOString() }).then(ok);
+export const postDiary = (room_id, mood, body) => sb.from('diary').insert({ room_id, mood, body }).then(ok);
+export const likeDiary = (diary_id) => sb.from('diary_likes').insert({ diary_id }).then(ok);
+export async function uploadPhoto(room_id, blob) {
+  const path = `${room_id}/${crypto.randomUUID()}.png`;
+  ok(await sb.storage.from('photos').upload(path, blob, { contentType: 'image/png' }));
+  return ok(await sb.from('photos').insert({ room_id, path }).select().single());
+}
+export const photoUrl = (path) => sb.storage.from('photos').createSignedUrl(path, 3600).then(ok);
+
+// ---------------------------------------------------------------- realtime
+// h = { onChat, onGuestbook, onStatus, onRoom, onDiary, onMove, onEmote, onPresence }
+export function subscribeRoom(roomId, memberIds, h) {
+  const ch = sb.channel(`room:${roomId}`, { config: { presence: { key: roomId }, broadcast: { self: false } } });
+  const f = `room_id=eq.${roomId}`;
+  ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: f }, (p) => h.onChat?.(p.new))
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'guestbook', filter: f }, (p) => h.onGuestbook?.(p.new)) // → mailbox letter
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'diary', filter: f }, (p) => h.onDiary?.(p.new))
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` }, (p) => h.onRoom?.(p.new))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'statuses', filter: `user_id=in.(${memberIds.join(',')})` }, (p) => h.onStatus?.(p.new))
+    // ephemeral: cat walking target + emotes (no DB writes)
+    .on('broadcast', { event: 'move' }, ({ payload }) => h.onMove?.(payload))
+    .on('broadcast', { event: 'emote' }, ({ payload }) => h.onEmote?.(payload))
+    .on('presence', { event: 'sync' }, () => h.onPresence?.(ch.presenceState()))
+    .subscribe(async (s) => { if (s === 'SUBSCRIBED') await ch.track({ user: (await me())?.id, at: Date.now() }); });
+  return {
+    move: (x, y) => ch.send({ type: 'broadcast', event: 'move', payload: { user: h.selfId, x, y } }),
+    emote: (k) => ch.send({ type: 'broadcast', event: 'emote', payload: { user: h.selfId, k } }),
+    close: () => sb.removeChannel(ch),
+  };
+}

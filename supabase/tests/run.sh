@@ -1,0 +1,13 @@
+#!/bin/bash
+# Spins up a throwaway Postgres, applies stubs + migration + seed, runs RLS tests.
+set -e
+D=$(mktemp -d); PGBIN=/usr/lib/postgresql/16/bin
+$PGBIN/initdb -D $D -U postgres >/dev/null
+$PGBIN/pg_ctl -D $D -o "-p 5499 -k $D -c listen_addresses=''" -l $D/log start >/dev/null
+trap "$PGBIN/pg_ctl -D $D stop >/dev/null; rm -rf $D" EXIT
+P="psql -h $D -p 5499 -U postgres -q -v ON_ERROR_STOP=1"
+H=$(dirname "$0")
+$P -f $H/stub_supabase.sql
+$P -f $H/../migrations/0001_init.sql
+$P -f $H/../seed.sql
+$P -f $H/rls_test.sql

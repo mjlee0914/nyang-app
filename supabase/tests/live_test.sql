@@ -1,0 +1,52 @@
+\set ON_ERROR_STOP on
+-- continues from rls_test.sql state (A=myungji, B=eden residents; C friend; D stranger)
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+-- daily: once per day
+do $$ declare a int; b int; begin
+  a := public.claim_daily(); b := public.claim_daily();
+  if a is null or b is not null then raise exception 'FAIL daily once (% %)', a, b; end if; end $$;
+-- layout: starter ok, unowned season furniture rejected, then buy → ok
+update public.rooms set layout = '[["bed",3,4],["desk",14,4]]' where id = (select v from t where k='room')::uuid;
+do $$ begin
+  begin update public.rooms set layout = '[["bed",3,4],["fireplace",9,4]]' where id = (select v from t where k='room')::uuid; raise exception 'FAIL unowned furniture';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  begin update public.rooms set layout = '[["hack",1,1]]' where id = (select v from t where k='room')::uuid; raise exception 'FAIL unknown furniture';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+end $$;
+select public.buy_item('furniture:fireplace');
+update public.rooms set layout = '[["bed",3,4],["fireplace",9,4]]' where id = (select v from t where k='room')::uuid;
+-- skin: must own; direct update blocked
+do $$ begin
+  begin perform public.set_room_skin((select v from t where k='room')::uuid, 'pink'); raise exception 'FAIL unowned skin';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  begin update public.rooms set skin = 'pink' where id = (select v from t where k='room')::uuid; raise exception 'FAIL direct skin update';
+  exception when insufficient_privilege then null; end;
+end $$;
+select public.buy_item('skin:pink');
+select public.set_room_skin((select v from t where k='room')::uuid, 'pink');
+-- outfit equip cannot use furniture ids; hat needs ownership
+do $$ begin
+  begin perform public.equip_outfit('furniture:fireplace'); raise exception 'FAIL furniture as outfit';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  begin perform public.equip_acc('acc:santa-hat'); raise exception 'FAIL unowned hat';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+end $$;
+-- together coins: both need fresh heartbeat
+select public.heartbeat();
+do $$ begin if public.claim_together((select v from t where k='room')::uuid) is not null then raise exception 'FAIL together without partner online'; end if; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select public.heartbeat();
+do $$ declare a int; b int; begin
+  a := public.claim_together((select v from t where k='room')::uuid); b := public.claim_together((select v from t where k='room')::uuid);
+  if a is null or b is not null then raise exception 'FAIL together once per 30min (% %)', a, b; end if; end $$;
+-- friend cannot claim together or set skin
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+do $$ begin
+  begin perform public.claim_together((select v from t where k='room')::uuid); raise exception 'FAIL friend together';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+end $$;
+reset role;
+select 'ALL LIVE TESTS PASSED' as result,
+  (select skin from public.rooms limit 1) as skin,
+  (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a') as myungji_coins;

@@ -22,6 +22,7 @@ export const me = async () => (await sb.auth.getUser()).data.user;
 
 // hand the session to the Chrome extension so it can report the site category
 function tellExtension(msg) {
+  try { window.postMessage({ source: 'nyang-app', ...msg }, location.origin); } catch {}
   if (!EXT_ID || !globalThis.chrome?.runtime?.sendMessage) return;
   try { chrome.runtime.sendMessage(EXT_ID, msg, () => void chrome.runtime.lastError); } catch {}
 }
@@ -38,7 +39,13 @@ export const pickColor = (c) => sb.rpc('pick_color', { c }).then(ok);           
 export const catalog = () => sb.from('catalog').select('*').then(ok);
 export const inventory = () => sb.from('inventory').select('item_id').then(ok);
 export const buyItem = (item) => sb.rpc('buy_item', { item }).then(ok);          // returns new coin balance
-export const equipOutfit = (item /* null = no outfit */) => sb.rpc('equip_outfit', { item }).then(ok);
+export const equipOutfit = (item /* 'outfit:<id>' | null */) => sb.rpc('equip_outfit', { item }).then(ok);
+export const equipAcc = (item /* 'acc:santa-hat' | null */) => sb.rpc('equip_acc', { item }).then(ok);
+export const myInventory = async () => (await inventory()).map((r) => r.item_id);
+// coins
+export const claimDaily = () => sb.rpc('claim_daily').then(ok);                 // +50 once a day (null if already)
+export const heartbeat = () => sb.rpc('heartbeat').then(ok);                    // call every minute while a room is open
+export const claimTogether = (r) => sb.rpc('claim_together', { r }).then(ok);   // +10 per 30 min online together
 
 // ---------------------------------------------------------------- rooms
 export const createRoom = (room_name, room_kind = 'couple') => sb.rpc('create_room', { room_name, room_kind }).then(ok);
@@ -46,7 +53,8 @@ export const joinWithCode = (code) => sb.rpc('join_with_code', { code }).then(ok
 export const rotateInvite = (r) => sb.rpc('rotate_invite', { r }).then(ok);
 export const myRooms = async () =>
   ok(await sb.from('room_members').select('role, rooms(*)').eq('user_id', (await me()).id));
-export const updateRoom = (id, patch /* {name, skin, meet_date, layout} */) => sb.from('rooms').update(patch).eq('id', id).then(ok);
+export const updateRoom = (id, patch /* {name, meet_date, layout} */) => sb.from('rooms').update(patch).eq('id', id).then(ok);
+export const setRoomSkin = (r, s) => sb.rpc('set_room_skin', { r, s }).then(ok);
 
 // everything needed to draw a room in one go
 export async function loadRoom(roomId) {
@@ -60,10 +68,11 @@ export async function loadRoom(roomId) {
   ]);
   const ids = members.map((m) => m.user_id);
   const [profiles, statuses] = await Promise.all([
-    sb.from('profiles').select('id, nickname, cat_color, outfit_id, lang, timezone').in('id', ids).then(ok),
+    sb.from('profiles').select('id, nickname, cat_color, outfit_id, acc_id, lang, timezone').in('id', ids).then(ok),
     sb.from('statuses').select('*').in('user_id', ids).then(ok),
   ]);
-  return { room, members, profiles, statuses, messages: messages.reverse(), guestbook, diary, photos };
+  const reads = await sb.from('guestbook_reads').select('read_at').eq('room_id', roomId).maybeSingle().then(ok);
+  return { room, members, profiles, statuses, messages: messages.reverse(), guestbook, diary, photos, gbReadAt: reads?.read_at || null };
 }
 
 // ---------------------------------------------------------------- writes
@@ -80,6 +89,14 @@ export async function uploadPhoto(room_id, blob) {
   return ok(await sb.from('photos').insert({ room_id, path }).select().single());
 }
 export const photoUrl = (path) => sb.storage.from('photos').createSignedUrl(path, 3600).then(ok);
+export async function photoUrls(paths) {
+  if (!paths.length) return {};
+  const r = ok(await sb.storage.from('photos').createSignedUrls(paths, 3600));
+  return Object.fromEntries(r.filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
+}
+export const loadDiary = (roomId) => sb.from('diary').select('*, diary_likes(user_id)').eq('room_id', roomId).order('created_at', { ascending: false }).limit(100).then(ok);
+export const loadPhotos = (roomId) => sb.from('photos').select('*').eq('room_id', roomId).order('created_at', { ascending: false }).limit(60).then(ok);
+export const loadProfiles = (ids) => sb.from('profiles').select('id, nickname, cat_color, outfit_id, acc_id, lang, timezone').in('id', ids).then(ok);
 
 // ---------------------------------------------------------------- realtime
 // h = { onChat, onGuestbook, onStatus, onRoom, onDiary, onMove, onEmote, onPresence }
@@ -91,6 +108,10 @@ export function subscribeRoom(roomId, memberIds, h) {
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'diary', filter: f }, (p) => h.onDiary?.(p.new))
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` }, (p) => h.onRoom?.(p.new))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'statuses', filter: `user_id=in.(${memberIds.join(',')})` }, (p) => h.onStatus?.(p.new))
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=in.(${memberIds.join(',')})` }, (p) => h.onProfile?.(p.new))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'diary_likes' }, () => h.onDiaryLike?.())
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'photos', filter: f }, (p) => h.onPhoto?.(p.new))
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_members', filter: f }, (p) => h.onMember?.(p.new))
     // ephemeral: cat walking target + emotes (no DB writes)
     .on('broadcast', { event: 'move' }, ({ payload }) => h.onMove?.(payload))
     .on('broadcast', { event: 'emote' }, ({ payload }) => h.onEmote?.(payload))

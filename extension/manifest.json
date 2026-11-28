@@ -2,11 +2,43 @@
   "manifest_version": 3,
   "name": "이웃집냥냥이 — 내 고양이 연결",
   "short_name": "냥냥이",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "지금 보고 있는 사이트의 '종류'(코딩·영상·SNS·음악·독서)만 내 고양이에게 알려줘요. 주소는 절대 보내지 않아요.",
-  "permissions": ["tabs", "idle", "storage", "alarms"],
-  "host_permissions": ["https://*.supabase.co/*"],
-  "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_popup": "popup.html", "default_title": "이웃집냥냥이" },
-  "externally_connectable": { "matches": ["https://nyang.zip/*", "http://localhost:5173/*"] }
+  "permissions": [
+    "tabs",
+    "idle",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://*.supabase.co/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "이웃집냥냥이"
+  },
+  "externally_connectable": {
+    "matches": [
+      "http://localhost:5173/*",
+      "https://*.vercel.app/*",
+      "https://nyang.zip/*"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:5173/*",
+        "https://*.vercel.app/*",
+        "https://nyang.zip/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
 }

@@ -5,11 +5,13 @@ import { categorize } from './rules.js';
 const get = (k) => chrome.storage.local.get(k).then((o) => o[k]);
 const set = (o) => chrome.storage.local.set(o);
 
-chrome.runtime.onMessageExternal.addListener((msg, _sender, reply) => {
+const onMsg = (msg, _sender, reply) => {
   if (msg?.type === 'session') { set({ session: msg.session }).then(() => { report(true); reply({ ok: true }); }); return true; }
   if (msg?.type === 'signout') { set({ session: null, last: null }).then(() => reply({ ok: true })); return true; }
   if (msg?.type === 'ping') { get('enabled').then((e) => reply({ ok: true, enabled: e !== false })); return true; }
-});
+};
+chrome.runtime.onMessageExternal.addListener(onMsg);   // from the page (needs the extension ID)
+chrome.runtime.onMessage.addListener(onMsg);           // from content.js (no ID needed)
 
 async function token() {
   const s = await get('session');

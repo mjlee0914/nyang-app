@@ -279,7 +279,7 @@ const T={
   nowdoing:'지금 뭐 해?',status_note:'감지 안 되는 일상은 직접 골라요. 다시 누르면 해제.',
   autodetect:'자동 감지 (익스텐션 시뮬레이션)',auto_note:'실제로는 크롬 익스텐션이 보고 있는 사이트로 자동 전환돼요.',
   mycat:'내 고양이 색',me:'명지',partner:'이든',min:'분째',afk:'잠수',
-  welcome:'이든님이 집에 있어요. 말을 걸어보세요!',poked:'명지님이 이든님을 쿡 찔렀어요!',
+  welcome:'이든님이 집에 있어요. 말을 걸어보세요!',poked:(a,b)=>`${a}님이 ${b}님을 쿡 찔렀어요!`,poke_none:'아직 쿡 찌를 상대가 없어요. 설정 탭에서 파트너 코드를 보내보세요!',
   together:(p)=>`💞 ${p} 옆에서 같이 자기`,sleeping_together:'같이 자는 중',join_sleep:'나도 옆에서 잘래 💤',
   rooms:{bedroom:'🛏️ 잠',study:'📚 공부',kitchen:'🍳 주방',bath:'🛁 욕실',gym:'🏋️ 운동',hall:'거실'},
   st:{cook:'요리 중',eat:'밥 먹는 중',dish:'설거지 중',shower:'샤워 중',bath:'목욕 중',workout:'운동 중',run:'러닝 중',dance:'춤추는 중',read:'책 읽는 중',groom:'그루밍 중',sleep:'자러 감'},
@@ -306,7 +306,7 @@ const T={
   nowdoing:'What are you doing?',status_note:"Pick things the browser can't detect. Tap again to clear.",
   autodetect:'Auto-detect (extension simulation)',auto_note:'In the real app, the Chrome extension switches this based on the site you are on.',
   mycat:'My cat color',me:'Myungji',partner:'Eden',min:'min',afk:'AFK',
-  welcome:'Eden is home. Say hi!',poked:'Myungji poked Eden!',
+  welcome:'Eden is home. Say hi!',poked:(a,b)=>`${a} poked ${b}!`,poke_none:'No one to poke yet. Send your partner code from the Settings tab!',
   together:(p)=>`💞 Sleep next to ${p}`,sleeping_together:'Sleeping together',join_sleep:"I'll sleep next to you 💤",
   rooms:{bedroom:'🛏️ Sleep',study:'📚 Study',kitchen:'🍳 Kitchen',bath:'🛁 Bath',gym:'🏋️ Gym',hall:'Living space'},
   st:{cook:'Cooking',eat:'Eating',dish:'Doing dishes',shower:'Showering',bath:'Taking a bath',workout:'Working out',run:'Running',dance:'Dancing',read:'Reading',groom:'Grooming',sleep:'Going to bed'},
@@ -731,7 +731,7 @@ $('chatform').addEventListener('submit',e=>{e.preventDefault();const v=$('msg').
  if(c==='/하트'||c==='/heart'){post('emote',{k:0});me.emoteK=0;me.emoteUntil=Date.now()+1600;burst(me,['💗','💕','💖']);addLog(me,'💗')}
  else if(c==='/손인사'||c==='/wave'){post('emote',{k:1});me.emoteK=1;me.emoteUntil=Date.now()+1600;burst(me,['👋']);addLog(me,'👋')}
  else if(c==='/춤'||c==='/dance'){me.dance=Date.now()+4000;addLog(me,'💃')}
- else if(c==='/쿡'||c==='/poke'){const tgt=visiting?justin:eden;tgt.bounce=Date.now()+900;tgt.bubbles.push({text:'!',until:Date.now()+1500});addLog(null,L().poked,true)}else if(false){eden.bounce=Date.now()+900;eden.bubbles.push({text:'!',until:Date.now()+1500});addLog(null,L().poked,true)}
+ else if(c==='/쿡'||c==='/poke'){const tgt=LIVE?(livePartner()||cats.find(x=>x!==me)):(visiting?justin:eden);if(!tgt){addLog(null,L().poke_none,true);flash(L().poke_none)}else{if(LIVE){const uid=Object.keys(LV.uidCat).find(u=>LV.uidCat[u]===tgt);if(uid)post('emote',{k:'poke:'+uid})}pokeFx(me,tgt)}}
  else if(LIVE){say(me,v);post('chat',{text:v})}
  else{say(me,v);if(Math.random()<0.85)setTimeout(()=>{if(visiting){const f=Math.random()<0.5?justin:hana;say(f,L().friendReplies[Math.floor(Math.random()*L().friendReplies.length)])}else say(eden,L().replies[Math.floor(Math.random()*L().replies.length)])},1500+Math.random()*1800)}});
 $('chatpos').onclick=()=>{chatTop=!chatTop;try{localStorage.setItem('nyang-chatpos',chatTop?'top':'bottom')}catch(e){}applyChat()};
@@ -869,6 +869,7 @@ function renderSettings(){const el=$('pg-settings');el.innerHTML='';const ko=lan
  const mk=(t,fn)=>{const btn=document.createElement('button');btn.type='button';btn.className='b';btn.textContent=t;btn.onclick=fn;ar.append(btn)};
  mk(ko?'🏠 방 목록으로':'🏠 My rooms',()=>{if(LIVE)post('nav');else flash(ko?'데모에서는 방 목록이 없어요':'No room list in the demo')});
  mk(ko?'🚪 로그아웃':'🚪 Log out',()=>{if(LIVE){if(confirm(ko?'로그아웃할까요?':'Log out?'))post('logout')}else flash(ko?'데모에서는 로그아웃이 없어요':'No logout in the demo')});ab.append(ar)}
+function pokeFx(from,tgt){tgt.bounce=Date.now()+900;tgt.bubbles.push({text:'!',until:Date.now()+1500});addLog(null,L().poked(nameOf(from),nameOf(tgt)),true)}
 const TABS=['home','profile','diary','photo','guestbook','visit','shop','settings'];let tabOn='home';const PHOTOS=[];
 function renderCy(){const tb=$('tabs');tb.innerHTML='';for(const k of TABS){const b=document.createElement('button');b.type='button';b.className='tab'+(k===tabOn?' on':'');b.textContent=L().tabs[k].replace('\n','');if(k==='guestbook'&&mailUnread){const n=document.createElement('b');n.className='tn';n.textContent=mailUnread;b.append(n)}b.onclick=()=>openTab(k);tb.append(b)}renderDday()}
 function openTab(k){tabOn=k;if(k==='guestbook'&&!visiting){if(LIVE&&mailUnread&&!LV.guest)call('markGuestbookRead',[LV.roomId]).catch(()=>{});mailUnread=0}if(k!=='home'&&edit.on){edit.on=false;edit.sel=null;renderEdit()}document.querySelectorAll('.pg').forEach(el=>el.classList.toggle('on',el.id==='pg-'+k));renderCy();renderPage();document.querySelector('.pageR').scrollIntoView({block:'start',behavior:'smooth'})}
@@ -1056,7 +1057,7 @@ addEventListener('message',e=>{if(!LIVE||e.origin!==location.origin||!e.data||!e
  if(d.type==='status'){const c=catOf(d.uid);liveStatus(c,d);renderButtons();renderWhere();return}
  if(d.type==='chat'){const c=catOf(d.uid);if(c)say(c,d.text);return}
  if(d.type==='move'){const c=catOf(d.uid);if(c&&c!==me)walkTo(c,d.x,d.y,true);return}
- if(d.type==='emote'){const c=catOf(d.uid);if(c){c.emoteK=d.k;c.emoteUntil=Date.now()+1600}return}
+ if(d.type==='emote'){const c=catOf(d.uid);if(!c)return;if(typeof d.k==='string'){const m=/^poke:([0-9a-f-]{36})$/.exec(d.k);const t=m&&catOf(m[1]);if(t){pokeFx(c,t);if(t===me)flash(L().poked(nameOf(c),nameOf(me)))}return}c.emoteK=d.k;c.emoteUntil=Date.now()+1600;return}
  if(d.type==='profile'){const c=catOf(d.uid);if(c){applyLook(c,d);CATC_CLEAR();if(c===me){drawAvatar();renderGreet()}renderWhere();if(tabOn==='profile')renderProfile()}return}
  if(d.type==='coins'){coins=d.coins;renderButtons();if(d.toast)flash(d.toast);return}
  if(d.type==='room'){liveApplyRoom(d.room,false);return}

@@ -7,3 +7,6 @@ dist/
 *.log
 .vercel/
 supabase/.temp/
+
+# editor history (SpecStory)
+.specstory/

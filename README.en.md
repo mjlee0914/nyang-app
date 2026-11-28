@@ -20,19 +20,24 @@ A top-down, RPG Maker–style pixel room, wrapped in a diary UI inspired by 2000
 
 ## ✨ Features
 
-|                                |                                                                                                                          |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| 🐱 **Your cat**                | Pick one of 10 fur colors for free at sign-up. A chibi cat that walks on two legs, with swappable outfits and hats       |
-| 🏠 **Couple room**             | One big room split into zones: bed, desk, kitchen, bathroom, home gym. Arrange the furniture yourself                    |
-| 🔎 **Auto-detect**             | The Chrome extension only reports the _category_ of the site you're on (coding · video · social · music · reading). 10 minutes of no input = away |
-| ✋ **What are you up to?**     | For everyday things the browser can't see (cooking · eating · shower · workout · sleep…), pick a status manually         |
-| 🕐 **LDR clock**               | Both partners' local times side by side (e.g. Korea · Sweden), with a hint when the other person is probably asleep      |
-| 💬 **Chat**                    | Speech bubbles above the cats + a chat window. Emotes like `/heart` and `/wave`                                          |
-| 📖 **Guestbook**               | When friends leave a note, a letter appears in the mailbox outside. Supports private notes                               |
-| 📔 **Diary · 📷 Photo album**  | A shared daily log for the two of you, plus miniroom snapshots                                                           |
-| 🚪 **Visit friends**           | Drop by another couple's room with an invite code                                                                        |
-| 🛍️ **Shop**                    | Spend coins on fur color changes, minihompy skins, and outfits. Limited seasonal items (🎄 Christmas)                    |
-| 🌐 **KO / EN**                 | Switch between Korean and English                                                                                        |
+| | |
+|---|---|
+| 🐱 **Your cat** | Pick one of 10 fur colors for free at sign-up. A chibi cat that walks on two legs, 10 outfits + a Santa hat |
+| 🏠 **Couple room** | One big room split into zones: bed, desk, kitchen, bathroom, home gym. 21 starter furniture pieces free; rearrange and it changes for both of you |
+| 🔎 **Auto-detect** | The Chrome extension only reports the _category_ of the site you're on (coding · video · social · music · reading). 10 minutes of no input = away |
+| ✋ **What are you up to?** | For things the browser can't see (cooking · eating · shower · workout · sleep…), pick a status — your cat walks to that furniture and plays a pose |
+| 🛏️ **Sleep together** | If your partner's cat is asleep, curl up right next to it |
+| 🕐 **LDR clock · 🌏 Country** | Each of you picks your country (26 options); both local times sit side by side (e.g. Korea · Sweden) with a 🌙 when it's bedtime |
+| 📝 **One-line intro** | Write your own minihompy intro (up to 40 characters) |
+| 💬 **Chat** | Speech bubbles above the cats + a chat window. Emotes like `/heart` and `/wave` |
+| 📬 **Guestbook · mailbox** | When friends leave a note, a letter pops into the mailbox outside. Private notes supported |
+| 📔 **Diary · 📷 Photos** | A shared daily log (with ♥) and miniroom snapshots |
+| 🚪 **Visit friends** | Drop by another couple's room with an invite code (look around + sign the guestbook) |
+| 🪙 **Coins** | +50 daily check-in, +10 every 30 minutes you're online together (max 80/day) |
+| 🛍️ **Shop** | Fur colors · 6 minihompy skins · outfits · 15 Christmas furniture pieces (🎄 on sale until Jan 7) |
+| 🖼️ **Big view · New window** | Blow the miniroom up to full screen, or pop the minihompy out into its own window, Cyworld-style |
+| 🖱️ **Cat cursor · favicon** | A pixel cursor that wags its tail, and a cat-face tab icon |
+| 🌐 **KO / EN** | Switch between Korean and English |
 
 ## 📸 Tour
 
@@ -68,11 +73,21 @@ Enter an invite code to drop by another couple's room and sign their guestbook.
 <img src="docs/media/visit.png" width="420" alt="Invite code"> <img src="docs/media/friend-room.png" width="420" alt="Friend's room">
 
 ### 🛍️ Shop · 🎨 Skins
-Fur colors, 6 minihompy skins, 10 outfits plus a Santa hat — including Christmas-only items.
+Fur colors (🪙300), 6 minihompy skins (🪙200), 10 outfits (2 starter outfits free) plus a Santa hat, and 15 Christmas furniture pieces (sleigh, fireplace, Christmas table…). Christmas items are on sale **until Jan 7, 2027** and stay yours after that. Coins are only ever counted on the server.
 
 <img src="docs/media/shop.png" width="700" alt="Shop: cat color, skins, wardrobe">
 
 <img src="docs/media/skins.png" width="900" alt="Blossom, Christmas and Night sky skins">
+
+### 🖼️ Big view · ↗ New window
+**⤢ Big view** blows the miniroom up to fill the screen (true fullscreen when allowed); **↗ New window** opens the minihompy in its own popup, just like Cyworld. Both stay live.
+
+<img src="docs/media/bigview.png" width="700" alt="Miniroom big view">
+
+### 🖱️ Cat cursor
+A tail-wagging cat arrow by default, a cat paw over buttons, and a loading ring while saving.
+
+<img src="docs/media/cursors.png" width="320" alt="Three cat cursors, 4 frames each">
 
 ### 🌐 English mode
 
@@ -82,66 +97,85 @@ Fur colors, 6 minihompy skins, 10 outfits plus a Santa hat — including Christm
 
 - **Web**: Vite + Vanilla JS, Canvas 2D (16px tilemap, BFS pathfinding, sprite sheet compositing)
 - **Backend**: [Supabase](https://supabase.com) — Postgres + RLS, Auth, Realtime (postgres_changes · Broadcast · Presence), Storage
-- **Extension**: Chrome Manifest V3 (`tabs`, `idle`)
+- **Extension**: Chrome Manifest V3 (`tabs`, `idle`, content script)
 
 ```
 [Chrome Extension] ──(category only)──▶ rpc set_auto ─┐
                                                        ▼
-[Web app · canvas miniroom] ◀──Realtime──▶ [Supabase: Postgres · Auth · Storage]
-   chat · guestbook · diary · status  → DB + postgres_changes
-   cat movement · emotes              → Broadcast (not stored)
-   who's online                       → Presence
+[Web app] ──postMessage──▶ [miniroom · room.html?live]   [Supabase: Postgres · Auth · Storage]
+   ▲                                                            │
+   └─────────────────────── Realtime ◀──────────────────────────┘
+   chat · guestbook · diary · photos · status · layout  → DB + postgres_changes
+   cat movement · emotes                                 → Broadcast (not stored)
+   who's online                                          → Presence
 ```
+
+> For now the miniroom is the demo page (`web/public/room.html`) embedded in the app as an iframe and bridged with postMessage. It will be modularized into the app code after launch.
 
 ## 📁 Project Structure
 
 ```
 supabase/
-  migrations/0001_init.sql   Schema · RLS · RPCs (joining rooms, shop, status)
-  seed.sql                   Shop catalog (outfits · skins · seasonal items)
-  tests/                     Security rule tests against a local Postgres
-extension/                   Chrome extension (site category detection)
+  migrations/
+    0001_init.sql              schema · RLS · RPCs (joining rooms, shop, status)
+    0002_live.sql              coins (daily · together) · Santa hat · furniture ownership · room skin
+    0003_christmas2.sql        8 more Christmas furniture items
+    0004_xmas_sale_period.sql  Christmas sale period (until 2027-01-07)
+    0005_profile_bio_country.sql  one-line intro · country
+  seed.sql                     shop catalog (outfits · skins)
+  SETUP_ALL.sql                0001 + seed in one file (for the SQL Editor)
+  tests/                       security tests on a throwaway Postgres
+extension/                     Chrome extension (site category, auto session hand-off)
 web/
-  src/lib/api.js             Supabase data layer (the UI only calls these functions)
-  public/assets/             Pixel assets (cat · room · activities · season)
-  demo-reference.html        Single-file demo (being ported to the real app)
+  src/main.js                  log in → cat color → rooms → room (miniroom + Supabase bridge)
+  src/lib/api.js               Supabase data layer
+  public/room.html             the miniroom (?live real mode / standalone demo)
+  public/assets/               pixel assets (cat · room · activities · season · cursor)
 docs/
-  ARCHITECTURE.md            Data model · security principles · roadmap
-  ASSETS-V7.md               How to use the asset pack
+  DEPLOY.md                    deploy · extension install · beta checklist
+  ARCHITECTURE.md              data model · security · roadmap
+  GPT-ASSET-ESTIMATE.md        estimate for the next asset packs
+  ASSETS-*.md                  notes from each asset pack
 ```
 
 ## 🚀 Getting Started
 
 ### 1. Supabase project
 
-1. Create a new project at [supabase.com](https://supabase.com)
-2. In the **SQL Editor**, run `supabase/migrations/0001_init.sql`, then `supabase/seed.sql`
-3. Under **Authentication → Sign In / Providers → Email**, enable Email and **turn off Confirm email** (v1 uses ID + password, no email verification)
-4. Add `http://localhost:5173` as the Site URL under **Authentication → URL Configuration**
+1. Create a project at [supabase.com](https://supabase.com) (Data API on, auto-grant for new tables off, auto RLS on)
+2. In the **SQL Editor**, run each once, in order:
+   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql`
+3. **Authentication → Sign In / Providers → Email**: enable Email and **turn off Confirm email** (v1 uses ID + password, no email verification)
+4. **Authentication → URL Configuration**: Site URL `http://localhost:5173` (add your deployed URL later)
 
 ### 2. Web app
 
 ```bash
 cd web
-cp .env.example .env    # fill in VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
+cp .env.example .env    # set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (publishable key)
 npm install
 npm run dev             # http://localhost:5173
 ```
 
 ### 3. Chrome extension
 
-1. Run `cp extension/config.example.js extension/config.js`, then put your Supabase URL and anon key in `config.js`
-2. Go to `chrome://extensions` → enable Developer mode → **Load unpacked** → select `extension/`
-3. Copy the extension ID shown and set it as `VITE_EXTENSION_ID` in `web/.env`
+1. Copy `extension/config.example.js` to `extension/config.js` and fill in the Supabase URL and publishable key
+2. `chrome://extensions` → Developer mode → **Load unpacked** → pick `extension/`
+3. Log in to the web app and it connects automatically (no extension ID needed)
 
-> ⚠️ Never put the `service_role` key in client code or the repo. `.env` is already in `.gitignore`.
+### 4. Deploy
+
+Deploying to Vercel (Root Directory `web`) and the beta checklist are in [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
+> ⚠️ Never put the `service_role` key in client code or the repo. `web/.env` and `extension/config.js` are already in `.gitignore`.
 
 ## 🔒 Security · Privacy
 
-- **URLs never leave your browser.** The extension converts the site into a category like `coding` locally and sends only that. Turn detection off and the server stores nothing.
-- Row Level Security on every table. If you're not a member of a room, you can't even tell it exists.
-- Anything involving coins (changing fur color, buying, equipping) and joining rooms goes through server-side RPCs only, so it can't be tampered with from the client.
-- Private guestbook notes are visible only to the room's residents and the author.
+- **URLs never leave the browser.** The extension turns them into a category like `coding` locally and only sends that. Turn detection off and the server stores nothing.
+- Row Level Security on every table — if you're not a member of a room, you can't even see that it exists.
+- Anything involving coins (fur color, purchases, equipping, skins) and joining rooms goes through server RPCs only, so it can't be faked from the client.
+- A server trigger checks furniture layouts: beyond the starter set, only furniture a resident owns can be placed. Seasonal items can't be bought after their sale period.
+- Private guestbook notes are visible only to residents and the author; friends can't write diary entries or redecorate.
 
 ## 🧪 Tests
 
@@ -149,19 +183,21 @@ npm run dev             # http://localhost:5173
 bash supabase/tests/run.sh
 ```
 
-Spins up a temporary Postgres with Supabase stubs + migrations + seed data, then verifies RLS: blocking outsiders, private notes, forged coins, duplicate purchases, equipping unowned outfits, reusing a partner code, and nothing stored when detection is off → `ALL RLS TESTS PASSED`
+Spins up a throwaway Postgres with Supabase stubs + migrations 0001–0005 + seed and checks: outsiders blocked, private notes, coin tampering, double purchases, wearing/placing things you don't own, partner-code reuse, nothing stored when detection is off, daily check-in once a day, 30-minute together cooldown, sale period end, intro length limit → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
 
 ## 🗺️ Roadmap
 
 - [x] Demo: minihompy UI, couple room, status · chat · guestbook · diary · shop, LDR clock
-- [x] Schema · RLS · RPCs · tests, extension skeleton, API layer
-- [x] Pixel assets: cat v3 + 10 outfits, furniture · floors · walls, activity poses, Christmas season
-- [ ] Sign-in · cat color selection · create a room / join with a code
-- [ ] Port the demo canvas engine + wire up realtime
-- [ ] Extension ↔ web session linking
-- [ ] Earning coins (daily check-in · time spent online together)
-- [ ] Deploy → 🎄 Christmas launch on 12/25
+- [x] Pixel assets: cat v3 + 10 outfits, furniture · floors · walls, activity poses, Christmas pack 2, cursors, favicon
+- [x] Schema · RLS · RPCs · tests
+- [x] Log in · pick a cat color · create a room / join with a code
+- [x] Live miniroom (status · movement · chat · sleep together · guestbook · diary · photos · furniture · shop · friend rooms)
+- [x] Coins (daily · together), extension ↔ web auto session hand-off
+- [x] One-line intro · country picker · big view / new window
+- [ ] Deploy (Vercel) → beta with Eden and friends
+- [ ] 🎄 Christmas launch on 12/25
+- [ ] After launch: email/Google login, modularize the miniroom code, furniture expansion · Seollal · Valentine's packs
 
 ---
 
-<sub>Made with 💕 for all the LDR couples</sub>
+<sub>Made with 💕 for Myungji & Eden · 🇰🇷 ↔ 🇸🇪</sub>

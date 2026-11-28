@@ -23,16 +23,21 @@
 
 | | |
 |---|---|
-| 🐱 **내 고양이** | 가입할 때 10가지 털색 중 하나 무료 선택. 두 발로 걷는 치비 고양이, 옷·모자 갈아입기 |
-| 🏠 **커플 방** | 침대·책상·주방·욕실·홈짐이 구역별로 나뉜 큰 방 하나. 가구는 직접 배치 |
+| 🐱 **내 고양이** | 가입할 때 10가지 털색 중 하나 무료 선택. 두 발로 걷는 치비 고양이, 옷 10벌 + 산타 모자 |
+| 🏠 **커플 방** | 침대·책상·주방·욕실·홈짐이 구역별로 나뉜 큰 방 하나. 기본 가구 21종 무료, 직접 배치하면 둘이 같이 바뀜 |
 | 🔎 **자동 감지** | 크롬 익스텐션이 보고 있는 사이트의 *종류*(코딩·영상·SNS·음악·독서)만 알려줌. 10분 입력 없으면 잠수 |
-| ✋ **지금 뭐 해?** | 브라우저가 모르는 일상(요리·밥·샤워·운동·잠…)은 직접 선택 |
-| 🕐 **롱디 시계** | 두 사람 나라 시간을 나란히 (예: 한국 · 스웨덴), 상대가 자고 있을 시간 표시 |
+| ✋ **지금 뭐 해?** | 브라우저가 모르는 일상(요리·밥·샤워·운동·잠…)은 직접 선택 → 고양이가 그 가구로 가서 전용 포즈 |
+| 🛏️ **같이 자기** | 한 명이 자고 있으면 옆에 가서 같이 잠들기 |
+| 🕐 **롱디 시계 · 🌏 나라 선택** | 각자 26개국 중 내 나라를 고르면 두 사람 시간이 나란히 (예: 한국 · 스웨덴), 상대가 잘 시간이면 🌙 |
+| 📝 **한 줄 소개** | 미니홈피 왼쪽 문구를 내 마음대로 (최대 40자) |
 | 💬 **채팅** | 고양이 머리 위 말풍선 + 채팅창. `/하트` `/손인사` 이모트 |
-| 📖 **방명록** | 친구가 글을 남기면 집 밖 우편함에 편지가 꽂힘. 비밀글 지원 |
-| 📔 **다이어리 · 📷 사진첩** | 둘만의 오늘 하루 기록, 미니룸 스냅샷 |
-| 🚪 **놀러가기** | 초대코드로 친구 커플 방에 방문 |
-| 🛍️ **상점** | 코인으로 털색 변경·미니홈피 스킨·옷 구매. 시즌 한정 아이템 (🎄 크리스마스) |
+| 📬 **방명록 · 우편함** | 친구가 글을 남기면 집 밖 우편함에 편지가 꽂힘. 비밀글 지원 |
+| 📔 **다이어리 · 📷 사진첩** | 둘만의 오늘 하루 기록(♥), 미니룸 스냅샷 공유 |
+| 🚪 **놀러가기** | 초대코드로 친구 커플 방에 방문 (구경 + 방명록) |
+| 🪙 **코인** | 매일 출석 +50, 둘이 같이 접속하면 30분마다 +10 (하루 최대 80) |
+| 🛍️ **상점** | 털색 변경 · 미니홈피 스킨 6종 · 옷 · 크리스마스 가구 15종 (🎄 1/7까지 한정) |
+| 🖼️ **크게 보기 · 새 창** | 미니룸만 화면 가득, 또는 싸이월드처럼 미니홈피를 팝업 창으로 |
+| 🖱️ **고양이 커서 · 파비콘** | 꼬리 흔드는 픽셀 커서, 고양이 얼굴 탭 아이콘 |
 | 🌐 **KO / EN** | 한국어·영어 전환 |
 
 ## 📸 둘러보기
@@ -69,11 +74,21 @@
 <img src="docs/media/visit.png" width="420" alt="초대코드 입력"> <img src="docs/media/friend-room.png" width="420" alt="친구 방">
 
 ### 🛍️ 상점 · 🎨 스킨
-털색 변경, 미니홈피 스킨 6종, 옷 10벌과 산타 모자. 크리스마스 시즌 아이템도 있어요.
+털색 변경(🪙300), 미니홈피 스킨 6종(🪙200), 옷 10벌(기본복 2벌 무료)과 산타 모자, 크리스마스 가구 15종(썰매·벽난로·크리스마스 식탁…). 크리스마스 아이템은 **2027년 1월 7일까지** 판매하고, 산 건 계속 쓸 수 있어요. 코인은 서버에서만 계산돼서 조작할 수 없어요.
 
 <img src="docs/media/shop.png" width="700" alt="상점: 고양이 색, 스킨, 옷장">
 
 <img src="docs/media/skins.png" width="900" alt="벚꽃, 크리스마스, 밤하늘 스킨">
+
+### 🖼️ 크게 보기 · ↗ 새 창
+**⤢ 크게 보기**를 누르면 미니룸만 화면 가득(가능하면 전체화면), **↗ 새 창**을 누르면 진짜 싸이월드처럼 미니홈피가 팝업 창으로 열려요. 둘 다 실시간 연결 그대로예요.
+
+<img src="docs/media/bigview.png" width="700" alt="미니룸 크게 보기">
+
+### 🖱️ 고양이 커서
+기본은 꼬리 흔드는 고양이 화살표, 버튼 위에선 고양이 손, 저장 중엔 로딩 링.
+
+<img src="docs/media/cursors.png" width="320" alt="고양이 커서 3종 4프레임">
 
 ### 🌐 English
 남친·친구들을 위한 영어 모드.
@@ -84,66 +99,85 @@
 
 - **Web**: Vite + Vanilla JS, Canvas 2D (16px 타일맵, BFS 길찾기, 스프라이트 시트 합성)
 - **Backend**: [Supabase](https://supabase.com) — Postgres + RLS, Auth, Realtime (postgres_changes · Broadcast · Presence), Storage
-- **Extension**: Chrome Manifest V3 (`tabs`, `idle`)
+- **Extension**: Chrome Manifest V3 (`tabs`, `idle`, content script)
 
 ```
 [Chrome Extension] ──(category only)──▶ rpc set_auto ─┐
                                                        ▼
-[Web app · canvas miniroom] ◀──Realtime──▶ [Supabase: Postgres · Auth · Storage]
-   chat · guestbook · diary · status  → DB + postgres_changes
-   cat movement · emotes              → Broadcast (not stored)
-   who's online                       → Presence
+[Web app] ──postMessage──▶ [miniroom · room.html?live]   [Supabase: Postgres · Auth · Storage]
+   ▲                                                            │
+   └─────────────────────── Realtime ◀──────────────────────────┘
+   chat · guestbook · diary · photos · status · layout  → DB + postgres_changes
+   cat movement · emotes                                 → Broadcast (not stored)
+   who's online                                          → Presence
 ```
+
+> 지금 미니룸은 데모 페이지(`web/public/room.html`)를 앱 안에 iframe으로 넣고 postMessage로 연결한 구조예요. 오픈 후 앱 코드로 모듈화할 예정이에요.
 
 ## 📁 구조
 
 ```
 supabase/
-  migrations/0001_init.sql   스키마 · RLS · RPC (방 참여, 상점, 상태)
-  seed.sql                   상점 카탈로그 (옷 · 스킨 · 시즌 아이템)
-  tests/                     로컬 Postgres로 보안 규칙 테스트
-extension/                   크롬 익스텐션 (사이트 종류 감지)
+  migrations/
+    0001_init.sql              스키마 · RLS · RPC (방 참여, 상점, 상태)
+    0002_live.sql              코인(출석·함께 접속) · 산타 모자 · 가구 소유 확인 · 방 스킨
+    0003_christmas2.sql        크리스마스 가구 8종 추가
+    0004_xmas_sale_period.sql  크리스마스 판매 기간 (~2027-01-07)
+    0005_profile_bio_country.sql  한 줄 소개 · 나라 선택
+  seed.sql                     상점 카탈로그 (옷 · 스킨)
+  SETUP_ALL.sql                0001 + seed 합본 (SQL Editor용)
+  tests/                       로컬 Postgres로 보안 규칙 테스트
+extension/                     크롬 익스텐션 (사이트 종류 감지, 세션 자동 연결)
 web/
-  src/lib/api.js             Supabase 데이터 레이어 (UI는 이 함수만 호출)
-  public/assets/             픽셀 에셋 (cat · room · activities · season)
-  demo-reference.html        단일 파일 데모 (실서비스로 이식 중)
+  src/main.js                  로그인 → 고양이 색 → 방 목록 → 방(미니룸 + Supabase 브리지)
+  src/lib/api.js               Supabase 데이터 레이어
+  public/room.html             미니룸 (?live 실서비스 모드 / 단독 데모)
+  public/assets/               픽셀 에셋 (cat · room · activities · season · cursor)
 docs/
-  ARCHITECTURE.md            데이터 모델 · 보안 원칙 · 로드맵
-  ASSETS-V7.md               에셋 팩 사용법
+  DEPLOY.md                    배포 · 익스텐션 설치 · 베타 체크리스트
+  ARCHITECTURE.md              데이터 모델 · 보안 원칙 · 로드맵
+  GPT-ASSET-ESTIMATE.md        다음 에셋(가구·스킨·설날·발렌타인) 견적
+  ASSETS-*.md                  받은 에셋 팩 안내
 ```
 
 ## 🚀 시작하기
 
 ### 1. Supabase 프로젝트
 
-1. [supabase.com](https://supabase.com)에서 새 프로젝트 생성
-2. **SQL Editor**에서 `supabase/migrations/0001_init.sql` → `supabase/seed.sql` 순서로 실행
+1. [supabase.com](https://supabase.com)에서 새 프로젝트 생성 (Data API 켜기, 새 테이블 자동 권한 끄기, 자동 RLS 켜기)
+2. **SQL Editor**에서 순서대로 한 번씩 실행
+   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql`
 3. **Authentication → Sign In / Providers → Email**: Email 켜고 **Confirm email 끄기** (v1은 아이디+비밀번호 로그인, 메일 인증 없음)
-4. **Authentication → URL Configuration**의 Site URL에 `http://localhost:5173` 추가
+4. **Authentication → URL Configuration**: Site URL에 `http://localhost:5173` (배포 후 실제 주소 추가)
 
 ### 2. 웹앱
 
 ```bash
 cd web
-cp .env.example .env    # VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY 입력
+cp .env.example .env    # VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY(publishable key) 입력
 npm install
 npm run dev             # http://localhost:5173
 ```
 
 ### 3. 크롬 익스텐션
 
-1. `extension/config.js`에 Supabase URL과 anon key 입력
+1. `extension/config.example.js` → `extension/config.js`로 복사하고 Supabase URL · publishable key 입력
 2. `chrome://extensions` → 개발자 모드 → **압축해제된 확장 프로그램 로드** → `extension/` 선택
-3. 표시된 확장 프로그램 ID를 `web/.env`의 `VITE_EXTENSION_ID`에 입력
+3. 웹앱에 로그인하면 자동으로 연결돼요 (확장 ID 설정 필요 없음)
 
-> ⚠️ `service_role` 키는 절대 클라이언트 코드나 레포에 넣지 마세요. `.env`는 `.gitignore`에 포함돼 있어요.
+### 4. 배포
+
+Vercel(Root Directory `web`)에 올리는 방법과 베타 테스트 체크리스트는 [`docs/DEPLOY.md`](docs/DEPLOY.md)에 있어요.
+
+> ⚠️ `service_role` 키는 절대 클라이언트 코드나 레포에 넣지 마세요. `web/.env`, `extension/config.js`는 `.gitignore`에 포함돼 있어요.
 
 ## 🔒 보안 · 개인정보
 
 - **URL은 브라우저 밖으로 나가지 않아요.** 익스텐션이 브라우저 안에서 `coding` 같은 종류로 바꾼 뒤 그것만 보내요. 감지를 끄면 서버도 기록하지 않아요.
 - 모든 테이블에 Row Level Security. 방 멤버가 아니면 그 방의 존재 자체가 보이지 않아요.
-- 코인이 걸린 동작(털색 변경·구매·착용)과 방 참여는 전부 서버 RPC로만 처리해서 클라이언트에서 조작할 수 없어요.
-- 비밀 방명록은 방 주민과 작성자만 볼 수 있어요.
+- 코인이 걸린 동작(털색 변경·구매·착용·스킨)과 방 참여는 전부 서버 RPC로만 처리해서 클라이언트에서 조작할 수 없어요.
+- 가구 배치는 서버 트리거가 확인해요: 기본 가구 외에는 주민이 산 가구만 놓을 수 있어요. 시즌 상품은 판매 기간이 지나면 구매가 막혀요.
+- 비밀 방명록은 방 주민과 작성자만, 친구는 다이어리 작성·꾸미기 불가.
 
 ## 🧪 테스트
 
@@ -151,18 +185,21 @@ npm run dev             # http://localhost:5173
 bash supabase/tests/run.sh
 ```
 
-임시 Postgres에 Supabase 스텁 + 마이그레이션 + 시드를 올리고 RLS를 검증해요: 외부인 차단, 비밀글, 코인 위조, 중복 구매, 미보유 옷 착용, 파트너 코드 재사용, 감지 off 시 미저장 → `ALL RLS TESTS PASSED`
+임시 Postgres에 Supabase 스텁 + 마이그레이션 0001~0005 + 시드를 올리고 검증해요:
+외부인 차단, 비밀글, 코인 위조, 중복 구매, 미보유 옷·모자·스킨·가구, 파트너 코드 재사용, 감지 off 미저장, 출석 1일 1회, 함께 접속 30분 쿨다운, 판매 기간 종료, 소개 길이 제한 → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
 
 ## 🗺️ 로드맵
 
 - [x] 데모: 미니홈피 UI, 커플 방, 상태·채팅·방명록·다이어리·상점, 롱디 시계
-- [x] 스키마 · RLS · RPC · 테스트, 익스텐션 골격, API 레이어
-- [x] 픽셀 에셋: 고양이 v3 + 옷 10벌, 가구·바닥·벽, 활동 포즈, 크리스마스 시즌
-- [ ] 로그인 · 고양이 색 선택 · 방 만들기 / 코드로 합류
-- [ ] 데모 캔버스 엔진 이식 + 실시간 연결
-- [ ] 익스텐션 ↔ 웹 세션 연동
-- [ ] 코인 획득 (출석 · 함께 접속 시간)
-- [ ] 배포 → 🎄 12/25 크리스마스 오픈
+- [x] 픽셀 에셋: 고양이 v3 + 옷 10벌, 가구·바닥·벽, 활동 포즈, 크리스마스 시즌 2탄, 커서, 파비콘
+- [x] 스키마 · RLS · RPC · 테스트
+- [x] 로그인 · 고양이 색 선택 · 방 만들기 / 코드로 합류
+- [x] 미니룸 실시간 연결 (상태·이동·채팅·같이 자기·방명록·다이어리·사진·가구·상점·친구 방)
+- [x] 코인 획득 (출석 · 함께 접속), 익스텐션 ↔ 웹 세션 자동 연결
+- [x] 한 줄 소개 · 나라 선택 · 크게 보기 / 새 창
+- [ ] 배포 (Vercel) → 이든·친구 베타 테스트
+- [ ] 🎄 12/25 크리스마스 오픈
+- [ ] 오픈 후: 이메일/Google 로그인, 미니룸 코드 모듈화, 가구 확장 · 설날 · 발렌타인 시즌 팩
 
 ---
 

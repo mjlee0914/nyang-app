@@ -10,7 +10,11 @@ If one cat is sleeping, the other can curl up right next to it. 🛏️
 
 A top-down, RPG Maker–style pixel room, wrapped in a diary UI inspired by 2000s Cyworld minihompy nostalgia.
 
-**🎮 Demo:** https://claude.ai/artifact/LXLja52HtRipSAXZucA5KA
+<p align="center">
+  <img src="docs/media/demo.gif" width="560" alt="Cats walking around the room, cooking, running, chatting, then falling asleep together">
+</p>
+
+<p align="center"><img src="docs/media/home.png" width="900" alt="Cyworld minihompy-style home screen"></p>
 
 ---
 
@@ -29,6 +33,50 @@ A top-down, RPG Maker–style pixel room, wrapped in a diary UI inspired by 2000
 | 🚪 **Visit friends**           | Drop by another couple's room with an invite code                                                                        |
 | 🛍️ **Shop**                    | Spend coins on fur color changes, minihompy skins, and outfits. Limited seasonal items (🎄 Christmas)                    |
 | 🌐 **KO / EN**                 | Switch between Korean and English                                                                                        |
+
+## 📸 Tour
+
+### 🐱 Pick your cat
+Choose one of 10 colors for free when you sign up. Changing it later costs coins.
+
+<img src="docs/media/onboarding.png" width="560" alt="Choosing a cat color">
+
+### 🎬 A cat that does what you do
+Pick a status or let the extension detect it — your cat walks to the matching furniture and plays a dedicated pose, outfit included.
+
+<img src="docs/media/activities.png" width="660" alt="Cooking, eating, shower, bath, treadmill, workout, dancing, reading">
+
+### 🛏️ Sleep together · 💬 Bubble chat
+If one of you is asleep, the other can curl up in the same bed. Chat messages pop up as bubbles over the cats.
+
+<img src="docs/media/sleep-together.png" width="290" alt="Two cats asleep in one bed"> <img src="docs/media/chat.png" width="500" alt="Bubble chat">
+
+### 📬 Guestbook · mailbox letters
+When a friend leaves a note, a letter pops into the mailbox outside and the Guestbook tab shows a badge. Private notes are visible only to the two of you and the author.
+
+<img src="docs/media/mailbox.png" width="260" alt="Mailbox with a letter"> <img src="docs/media/guestbook.png" width="560" alt="Guestbook">
+
+### 📔 Diary · 📷 Photos · 👤 Profile
+Log your day with a mood emoji and snap the miniroom into the photo album. The profile shows both partners' local times.
+
+<img src="docs/media/diary.png" width="420" alt="Diary"> <img src="docs/media/photos.png" width="420" alt="Photo album">
+<img src="docs/media/profile.png" width="420" alt="Profile">
+
+### 🚪 Visit a friend's room
+Enter an invite code to drop by another couple's room and sign their guestbook.
+
+<img src="docs/media/visit.png" width="420" alt="Invite code"> <img src="docs/media/friend-room.png" width="420" alt="Friend's room">
+
+### 🛍️ Shop · 🎨 Skins
+Fur colors, 6 minihompy skins, 10 outfits plus a Santa hat — including Christmas-only items.
+
+<img src="docs/media/shop.png" width="700" alt="Shop: cat color, skins, wardrobe">
+
+<img src="docs/media/skins.png" width="900" alt="Blossom, Christmas and Night sky skins">
+
+### 🌐 English mode
+
+<img src="docs/media/english.png" width="700" alt="English UI">
 
 ## 🧱 Tech Stack
 

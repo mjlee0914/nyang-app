@@ -1,5 +1,7 @@
 # 🐾 이웃집냥냥이 · NeighborNyang
 
+[English](README.en.md) | **한국어**
+
 > 멀리 있어도 같은 집에 있는 느낌 — 장거리 커플을 위한 픽셀 고양이 미니룸
 > *Same home, even miles apart — a pixel cat miniroom for long-distance couples.*
 

@@ -932,7 +932,7 @@ if(LIVE){
  setSkin=function(k){if(LV.guest)return;call('setRoomSkin',[LV.roomId,k]).then(()=>{skin=k;pendingSkin=null;applySkin();renderSkins();flash(L().skin_set)}).catch(liveErr)};
  const _rs=renderSkins;renderSkins=function(){owned=liveOwnedSkins();_rs();liveFurnitureShop()};
  $('demoCoin').style.display='none';
- const st=document.createElement('style');st.textContent='.counter,.brand small{display:none!important}@media (max-width:760px){.ctrl,#editBtn,#snapBtn,.mrbar .hint{display:none!important}}';document.head.append(st);
+ const st=document.createElement('style');st.textContent='.counter{visibility:hidden}.brand small{display:none!important}@media (max-width:760px){.ctrl,#editBtn,#snapBtn,.mrbar .hint{display:none!important}}';document.head.append(st);
 }
 addEventListener('message',e=>{if(!LIVE||e.origin!==location.origin||!e.data||!e.data.nyang)return;const d=e.data;
  if(d.type==='result'){const p=pending[d.id];if(!p)return;delete pending[d.id];d.ok?p.res(d.value):p.rej(new Error(d.error));return}

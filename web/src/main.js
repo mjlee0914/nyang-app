@@ -102,7 +102,7 @@ async function room(id) {
   const homeRoom = rooms.find((r) => r.role === 'resident')?.rooms.id || null;
   const friendRooms = rooms.filter((r) => r.role === 'friend').map((r) => ({ id: r.rooms.id, name: r.rooms.name }));
 
-  const frame = h('iframe', { class: 'miniroom', src: '/room.html?live', title: data.room.name });
+  const frame = h('iframe', { class: 'miniroom', src: '/room.html?live&v=' + Date.now(), title: data.room.name });
   const send = (msg) => frame.contentWindow?.postMessage({ nyang: 1, ...msg }, location.origin);
   const look = (uid) => { const p = prof[uid] || {}; const st = stat[uid];
     return { uid, role: members[uid], name: p.nickname || '…', color: p.cat_color, outfit: strip(p.outfit_id, /^outfit:/), acc: strip(p.acc_id, /^acc:/), tz: p.timezone,

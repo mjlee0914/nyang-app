@@ -116,7 +116,7 @@ docs/
 
 1. Create a new project at [supabase.com](https://supabase.com)
 2. In the **SQL Editor**, run `supabase/migrations/0001_init.sql`, then `supabase/seed.sql`
-3. Enable Email (optionally Google) under **Authentication → Providers**
+3. Under **Authentication → Sign In / Providers → Email**, enable Email and **turn off Confirm email** (v1 uses ID + password, no email verification)
 4. Add `http://localhost:5173` as the Site URL under **Authentication → URL Configuration**
 
 ### 2. Web app

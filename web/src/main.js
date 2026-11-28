@@ -1,6 +1,7 @@
 // 이웃집냥냥이 — phase 1 app: 로그인 → 고양이 색 → 방 목록(만들기/코드로 들어가기) → 실시간 방
 // The full canvas miniroom from demo-reference.html replaces the room "cards" view in phase 2.
 import './style.css';
+import './cursor.css';
 import * as api from './lib/api.js';
 import { COLORS, drawCat } from './lib/cat.js';
 import { L, lang, setLang, errText } from './i18n.js';

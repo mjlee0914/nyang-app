@@ -1,0 +1,9 @@
+/* 냥냥이 픽셀 커서 (public/assets/cursor, GPT nyang-animated-cursor) */
+@keyframes nyang-cursor-arrow{0%{cursor:url("/assets/cursor/arrow-0.png") 2 2, auto}25%{cursor:url("/assets/cursor/arrow-1.png") 2 2, auto}50%{cursor:url("/assets/cursor/arrow-2.png") 2 2, auto}75%{cursor:url("/assets/cursor/arrow-3.png") 2 2, auto}100%{cursor:url("/assets/cursor/arrow-0.png") 2 2, auto}}
+@keyframes nyang-cursor-hand{0%{cursor:url("/assets/cursor/hand-0.png") 13 2, pointer}25%{cursor:url("/assets/cursor/hand-1.png") 13 2, pointer}50%{cursor:url("/assets/cursor/hand-2.png") 13 2, pointer}75%{cursor:url("/assets/cursor/hand-3.png") 13 2, pointer}100%{cursor:url("/assets/cursor/hand-0.png") 13 2, pointer}}
+@keyframes nyang-cursor-wait{0%{cursor:url("/assets/cursor/wait-0.png") 16 16, wait}25%{cursor:url("/assets/cursor/wait-1.png") 16 16, wait}50%{cursor:url("/assets/cursor/wait-2.png") 16 16, wait}75%{cursor:url("/assets/cursor/wait-3.png") 16 16, wait}100%{cursor:url("/assets/cursor/wait-0.png") 16 16, wait}}
+html,body,#map,canvas{cursor:url("/assets/cursor/arrow-0.png") 2 2, auto}
+button,a,label,select,summary,[role=button],.tab,.b,.btnpx,.sw,.skin,.wd2,.ddb,.rn,.lk,.room-btn,.chatbar button,.lang button,.moods button,.pick button{cursor:url("/assets/cursor/hand-0.png") 13 2, pointer}
+input,textarea{cursor:text;animation:none}
+.nyc-busy,.nyc-busy *{cursor:url("/assets/cursor/wait-0.png") 16 16, wait!important}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){html,body,#map,canvas{animation:nyang-cursor-arrow .96s steps(1,end) infinite}button,a,label,select,summary,[role=button],.tab,.b,.btnpx,.sw,.skin,.wd2,.ddb,.rn,.lk,.room-btn,.chatbar button,.lang button,.moods button,.pick button{animation:nyang-cursor-hand .96s steps(1,end) infinite}.nyc-busy{animation:nyang-cursor-wait .72s steps(1,end) infinite}}

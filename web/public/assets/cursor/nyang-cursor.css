@@ -1,0 +1,33 @@
+.nyang-cursor-arrow { cursor: url("./arrow-0.png") 2 2, auto; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .nyang-cursor-arrow { animation: nyang-cursor-arrow 0.96s steps(1, end) infinite; }
+}
+@keyframes nyang-cursor-arrow {
+  0% { cursor: url("./arrow-0.png") 2 2, auto; }
+  25% { cursor: url("./arrow-1.png") 2 2, auto; }
+  50% { cursor: url("./arrow-2.png") 2 2, auto; }
+  75% { cursor: url("./arrow-3.png") 2 2, auto; }
+  100% { cursor: url("./arrow-0.png") 2 2, auto; }
+}
+.nyang-cursor-hand { cursor: url("./hand-0.png") 13 2, pointer; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .nyang-cursor-hand { animation: nyang-cursor-hand 0.96s steps(1, end) infinite; }
+}
+@keyframes nyang-cursor-hand {
+  0% { cursor: url("./hand-0.png") 13 2, pointer; }
+  25% { cursor: url("./hand-1.png") 13 2, pointer; }
+  50% { cursor: url("./hand-2.png") 13 2, pointer; }
+  75% { cursor: url("./hand-3.png") 13 2, pointer; }
+  100% { cursor: url("./hand-0.png") 13 2, pointer; }
+}
+.nyang-cursor-wait { cursor: url("./wait-0.png") 16 16, wait; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .nyang-cursor-wait { animation: nyang-cursor-wait 0.72s steps(1, end) infinite; }
+}
+@keyframes nyang-cursor-wait {
+  0% { cursor: url("./wait-0.png") 16 16, wait; }
+  25% { cursor: url("./wait-1.png") 16 16, wait; }
+  50% { cursor: url("./wait-2.png") 16 16, wait; }
+  75% { cursor: url("./wait-3.png") 16 16, wait; }
+  100% { cursor: url("./wait-0.png") 16 16, wait; }
+}

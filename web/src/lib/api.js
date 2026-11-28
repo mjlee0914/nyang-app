@@ -33,7 +33,7 @@ sb.auth.onAuthStateChange((_e, session) => {
 
 // ---------------------------------------------------------------- profile & shop
 export const getProfile = async () => ok(await sb.from('profiles').select('*').eq('id', (await me()).id).single());
-export const updateProfile = async (patch /* {nickname, lang, timezone, tracking_enabled} */) =>
+export const updateProfile = async (patch /* {nickname, lang, timezone, country, bio, tracking_enabled} */) =>
   ok(await sb.from('profiles').update(patch).eq('id', (await me()).id));
 export const pickColor = (c) => sb.rpc('pick_color', { c }).then(ok);             // first pick free, then 🪙300
 export const catalog = () => sb.from('catalog').select('*').then(ok);
@@ -68,7 +68,7 @@ export async function loadRoom(roomId) {
   ]);
   const ids = members.map((m) => m.user_id);
   const [profiles, statuses] = await Promise.all([
-    sb.from('profiles').select('id, nickname, cat_color, outfit_id, acc_id, lang, timezone').in('id', ids).then(ok),
+    sb.from('profiles').select('id, nickname, cat_color, outfit_id, acc_id, lang, timezone, country, bio').in('id', ids).then(ok),
     sb.from('statuses').select('*').in('user_id', ids).then(ok),
   ]);
   const reads = await sb.from('guestbook_reads').select('read_at').eq('room_id', roomId).maybeSingle().then(ok);
@@ -96,7 +96,7 @@ export async function photoUrls(paths) {
 }
 export const loadDiary = (roomId) => sb.from('diary').select('*, diary_likes(user_id)').eq('room_id', roomId).order('created_at', { ascending: false }).limit(100).then(ok);
 export const loadPhotos = (roomId) => sb.from('photos').select('*').eq('room_id', roomId).order('created_at', { ascending: false }).limit(60).then(ok);
-export const loadProfiles = (ids) => sb.from('profiles').select('id, nickname, cat_color, outfit_id, acc_id, lang, timezone').in('id', ids).then(ok);
+export const loadProfiles = (ids) => sb.from('profiles').select('id, nickname, cat_color, outfit_id, acc_id, lang, timezone, country, bio').in('id', ids).then(ok);
 
 // ---------------------------------------------------------------- realtime
 // h = { onChat, onGuestbook, onStatus, onRoom, onDiary, onMove, onEmote, onPresence }

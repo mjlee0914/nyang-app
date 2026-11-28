@@ -88,7 +88,7 @@ const strip = (id, pre) => (id ? id.replace(pre, '') : null);
 // functions the miniroom may ask the app to run (everything else is refused)
 const CALLS = { postGuestbook: api.postGuestbook, markGuestbookRead: api.markGuestbookRead, postDiary: api.postDiary, likeDiary: api.likeDiary,
   uploadPhoto: api.uploadPhoto, updateRoom: api.updateRoom, setRoomSkin: api.setRoomSkin, buyItem: api.buyItem, pickColor: api.pickColor,
-  equipOutfit: api.equipOutfit, equipAcc: api.equipAcc, joinWithCode: api.joinWithCode };
+  equipOutfit: api.equipOutfit, equipAcc: api.equipAcc, joinWithCode: api.joinWithCode, updateProfile: api.updateProfile };
 
 async function room(id) {
   const data = await api.loadRoom(id);
@@ -106,7 +106,7 @@ async function room(id) {
   const frame = h('iframe', { class: 'miniroom', src: '/room.html?live&v=' + Date.now(), title: data.room.name });
   const send = (msg) => frame.contentWindow?.postMessage({ nyang: 1, ...msg }, location.origin);
   const look = (uid) => { const p = prof[uid] || {}; const st = stat[uid];
-    return { uid, role: members[uid], name: p.nickname || '…', color: p.cat_color, outfit: strip(p.outfit_id, /^outfit:/), acc: strip(p.acc_id, /^acc:/), tz: p.timezone,
+    return { uid, role: members[uid], name: p.nickname || '…', color: p.cat_color, outfit: strip(p.outfit_id, /^outfit:/), acc: strip(p.acc_id, /^acc:/), tz: p.timezone, country: p.country, bio: p.bio,
       status: st ? { manual: st.manual, auto: st.auto } : null }; };
   // who else is drawn in the room: the residents always, friends while they are online
   const others = () => Object.keys(members).filter((u) => u !== me.id && (members[u] === 'resident' || online.has(u))).slice(0, 3).map(look);
@@ -148,6 +148,7 @@ async function room(id) {
         try { if (!fn) throw new Error('not allowed'); const value = await fn(...(d.args || []));
           if (['buyItem', 'pickColor'].includes(d.fn) && typeof value === 'number') profile.coins = value, setCoins(value);
           if (d.fn === 'equipOutfit') profile.outfit_id = d.args[0];
+          if (d.fn === 'updateProfile') { Object.assign(profile, d.args[0]); Object.assign(prof[me.id] || {}, d.args[0]); }
           send({ type: 'result', id: d.id, ok: true, value });
         } catch (x) { send({ type: 'result', id: d.id, ok: false, error: errText(x) }); }
       }
@@ -200,7 +201,7 @@ async function boot() {
   if (!me) return route();
   profile = await api.getProfile();
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  if (tz && profile.timezone !== tz) api.updateProfile({ timezone: tz }).catch(() => {});
+  if (tz && !profile.country && profile.timezone !== tz) api.updateProfile({ timezone: tz }).catch(() => {});   // auto only until a country is picked
   route();
 }
 addEventListener('hashchange', () => me && route());

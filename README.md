@@ -144,6 +144,7 @@ supabase/
     0004_xmas_sale_period.sql  크리스마스 판매 기간 (~2027-01-07)
     0005_profile_bio_country.sql  한 줄 소개 · 나라 선택
     0006_room_bgm.sql          방 BGM
+    0013_theme_costumes.sql    🎭 테마 의상 20벌 (팬메이드 — 공개 오픈 전 판매 중지 필요)
     0012_theme_furniture.sql   테마 가구 12종 (로즈 레이스 · 코티지 베이커리 · 밤하늘 서재)
     0011_room_kinds.sql        연인 방 / 친구 방 (최대 4명)
     0010_diary_deco.sql        다이어리 꾸미기
@@ -173,7 +174,7 @@ docs/
 
 1. [supabase.com](https://supabase.com)에서 새 프로젝트 생성 (Data API 켜기, 새 테이블 자동 권한 끄기, 자동 RLS 켜기)
 2. **SQL Editor**에서 순서대로 한 번씩 실행
-   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql` → `0009_fun.sql` → `0010_diary_deco.sql` → `0011_room_kinds.sql` → `0012_theme_furniture.sql`
+   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql` → `0009_fun.sql` → `0010_diary_deco.sql` → `0011_room_kinds.sql` → `0012_theme_furniture.sql` → `0013_theme_costumes.sql`
 3. **Authentication → Sign In / Providers → Email**: Email 켜고 **Confirm email 끄기** (v1은 아이디+비밀번호 로그인, 메일 인증 없음)
 4. **Authentication → URL Configuration**: Site URL에 `http://localhost:5173` (배포 후 실제 주소 추가)
 
@@ -212,7 +213,7 @@ Vercel(Root Directory `web`)에 올리는 방법과 베타 테스트 체크리�
 bash supabase/tests/run.sh
 ```
 
-임시 Postgres에 Supabase 스텁 + 마이그레이션 0001~0012 + 시드를 올리고 검증해요:
+임시 Postgres에 Supabase 스텁 + 마이그레이션 0001~0013 + 시드를 올리고 검증해요:
 외부인 차단, 비밀글, 코인 위조, 중복 구매, 미보유 옷·모자·스킨·가구, 파트너 코드 재사용, 감지 off 미저장, 출석 1일 1회, 함께 접속 30분 쿨다운, 판매 기간 종료, 소개 길이 제한, 활동 보상 1일 제한 · 연속 출석 보너스 → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
 
 ## 🗺️ 로드맵
@@ -228,6 +229,7 @@ bash supabase/tests/run.sh
 - [x] 방문 종소리 · 두 도시 날씨 · 고양이 돌보기 · 오늘의 질문 · 미니게임 · 커플 업적 · 방명록 꾸미기 · 모바일 · 닉네임 변경
 - [x] 🌳 모두가 모이는 냥냥 공원 (`web/public/park.html`, 실시간 Presence 채널)
 - [x] 방 만들 때 💕 연인 방(2명) / 🐾 친구 방(최대 4명) 구분 — 오늘의 질문·코드·문구가 버전별로
+- [ ] ⚠️ 공개 오픈 전: 🎭 팬메이드 테마 의상 판매 중지·정리 (`0013` 파일 마지막 줄)
 - [ ] 배포 (Vercel) → 이든·친구 베타 테스트
 - [ ] 🎄 12/25 크리스마스 오픈
 - [ ] 오픈 후: 이메일/Google 로그인, 미니룸 코드 모듈화, 가구 확장 · 설날 · 발렌타인 시즌 팩

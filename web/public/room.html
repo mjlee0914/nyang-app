@@ -258,9 +258,6 @@ input,textarea{cursor:text;animation:none}
     <div class="mrbar"><b class="mrt">Miniroom</b><button class="btnpx" id="snapBtn" type="button"></button><button class="btnpx" id="bigBtn" type="button"></button><button class="btnpx" id="popBtn" type="button"></button><span class="sp"></span><span class="hint" id="hint"></span><button class="btnpx" id="editBtn" type="button"></button></div>
     <div class="mroom" id="mroom"><button class="btnpx bigx" id="bigClose" type="button">✕</button><canvas id="map"></canvas><div id="fpop"></div></div>
     <div class="where" id="where"></div>
-    <div class="ctrl autoctrl">
-     <div><div class="sec"><span data-i="autodetect"></span></div><div class="g2" id="autoBtns"></div><div class="note" data-i="auto_note"></div></div>
-    </div>
 
     <div class="pageR" id="editPanel" style="padding:8px;border:1px dashed #9fd0ad;border-radius:6px">
      <div class="sec"><span data-i="decorate"></span><small id="selInfo"></small></div>
@@ -859,7 +856,7 @@ const saveCoins=()=>{try{localStorage.setItem('nyang-coins',coins)}catch(e){}};
 function renderButtons(){const sb=$('statusBtns')||document.createElement('div');sb.innerHTML='';renderNowChip();
  if(cats.includes(eden)&&inBed(eden)&&!inBed(me)){const b=document.createElement('button');b.className='b wide together';b.textContent=L().together(L().partner);b.onclick=()=>{setStatus(me,'sleep');if(!LIVE)say(eden,'💕')};sb.append(b)}
  for(const k of Object.keys(STATUS)){const b=document.createElement('button');b.className='b'+(me.status===k?' on':'');b.textContent=STATUS[k][0]+' '+L().st[k];b.onclick=()=>{setStatus(me,me.status===k?null:k);renderButtons()};sb.append(b)}
- const ab=$('autoBtns');ab.innerHTML='';
+ const ab=$('autoBtns')||document.createElement('div');ab.innerHTML='';
  for(const k of Object.keys(AUTO)){const b=document.createElement('button');b.className='b'+(!me.status&&me.auto===k?' on':'')+(k==='idle'?' wide':'');b.textContent=L().au[k];b.onclick=()=>{post('auto',{v:k});me.status=null;me.auto=k;applyAuto(me);renderButtons()};ab.append(b)}
  const sw=$('swatches');sw.innerHTML='';for(const[k,h]of COLORS){const b=document.createElement('button');b.className='sw'+(me.color===k?' on':'');b.style.background=h;b.title=L().cname[k];b.setAttribute('aria-label',L().cname[k]);b.onclick=()=>{if(k===me.color)return;pendingColor=k;showConfirm()};sw.append(b)}
  $('coinBal').textContent='🪙 '+coins;$('demoCoin').textContent=L().demo_coin;showConfirm()}

@@ -75,7 +75,7 @@ export async function loadRoom(roomId) {
   ]);
   const ids = members.map((m) => m.user_id);
   const [profiles, statuses] = await Promise.all([
-    sb.from('profiles').select('id, nickname, cat_color, outfit_id, acc_id, lang, timezone, country, bio').in('id', ids).then(ok),
+    sb.from('profiles').select('id, nickname, cat_color, outfit_id, acc_id, lang, timezone, country, bio, fed_at, petted_at').in('id', ids).then(ok),
     sb.from('statuses').select('*').in('user_id', ids).then(ok),
   ]);
   const reads = await sb.from('guestbook_reads').select('read_at').eq('room_id', roomId).maybeSingle().then(ok);
@@ -86,7 +86,15 @@ export async function loadRoom(roomId) {
 export const setManual = (status /* null clears */) => sb.rpc('set_manual', { manual_status: status }).then(ok);
 export const setAuto = (cat) => sb.rpc('set_auto', { auto_status: cat }).then(ok);  // web fallback when no extension
 export const sendChat = (room_id, body) => sb.from('messages').insert({ room_id, body }).then(ok);
-export const postGuestbook = (room_id, body, secret = false) => sb.from('guestbook').insert({ room_id, body, secret }).then(ok);
+export const postGuestbook = (room_id, body, secret = false, deco = {}) => sb.from('guestbook').insert({ room_id, body, secret,
+  sticker: deco.sticker || null, paper: deco.paper || null, doodle: deco.doodle || null }).then(ok);
+// 0009: cat care · today's question · mini-game · badges
+export const careCat = (target, act) => sb.rpc('care_cat', { target, act }).then(ok);
+export const todayUTC = () => new Date().toISOString().slice(0, 10);
+export const loadAnswers = (roomId) => sb.from('answers').select('user_id, body, day').eq('room_id', roomId).eq('day', todayUTC()).then(ok);
+export const answerQuestion = (room_id, body) => sb.from('answers').insert({ room_id, body }).then(ok);
+export const claimGame = () => sb.rpc('claim_game').then(ok);
+export const roomStats = (r) => sb.rpc('room_stats', { r }).then(ok);
 export const markGuestbookRead = (room_id) => sb.from('guestbook_reads').upsert({ room_id, read_at: new Date().toISOString() }).then(ok);
 export const postDiary = (room_id, mood, body) => sb.from('diary').insert({ room_id, mood, body }).then(ok);
 export const likeDiary = (diary_id) => sb.from('diary_likes').insert({ diary_id }).then(ok);
@@ -103,7 +111,7 @@ export async function photoUrls(paths) {
 }
 export const loadDiary = (roomId) => sb.from('diary').select('*, diary_likes(user_id)').eq('room_id', roomId).order('created_at', { ascending: false }).limit(100).then(ok);
 export const loadPhotos = (roomId) => sb.from('photos').select('*').eq('room_id', roomId).order('created_at', { ascending: false }).limit(60).then(ok);
-export const loadProfiles = (ids) => sb.from('profiles').select('id, nickname, cat_color, outfit_id, acc_id, lang, timezone, country, bio').in('id', ids).then(ok);
+export const loadProfiles = (ids) => sb.from('profiles').select('id, nickname, cat_color, outfit_id, acc_id, lang, timezone, country, bio, fed_at, petted_at').in('id', ids).then(ok);
 
 // ---------------------------------------------------------------- realtime
 // h = { onChat, onGuestbook, onStatus, onRoom, onDiary, onMove, onEmote, onPresence }
@@ -119,14 +127,17 @@ export function subscribeRoom(roomId, memberIds, h) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'diary_likes' }, () => h.onDiaryLike?.())
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'photos', filter: f }, (p) => h.onPhoto?.(p.new))
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_members', filter: f }, (p) => h.onMember?.(p.new))
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'answers', filter: f }, (p) => h.onAnswer?.(p.new))
     // ephemeral: cat walking target + emotes (no DB writes)
     .on('broadcast', { event: 'move' }, ({ payload }) => h.onMove?.(payload))
     .on('broadcast', { event: 'emote' }, ({ payload }) => h.onEmote?.(payload))
+    .on('broadcast', { event: 'game' }, ({ payload }) => h.onGame?.(payload))
     .on('presence', { event: 'sync' }, () => h.onPresence?.(ch.presenceState()))
     .subscribe(async (s) => { if (s === 'SUBSCRIBED') await ch.track({ user: (await me())?.id, at: Date.now() }); });
   return {
     move: (x, y) => ch.send({ type: 'broadcast', event: 'move', payload: { user: h.selfId, x, y } }),
     emote: (k) => ch.send({ type: 'broadcast', event: 'emote', payload: { user: h.selfId, k } }),
+    game: (g) => ch.send({ type: 'broadcast', event: 'game', payload: { user: h.selfId, g } }),
     close: () => sb.removeChannel(ch),
   };
 }

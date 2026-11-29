@@ -117,6 +117,50 @@ do $$ declare c0 int; begin c0 := (select coins from public.profiles where id='0
     where not exists(select 1 from public.coin_ledger l where l.user_id = p.id and l.reason = 'welcome') returning user_id)
   update public.profiles set coins = coins + 5000 where id in (select user_id from granted);
   if (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a') <> c0 then raise exception 'FAIL welcome paid twice'; end if; end $$;
+-- ===== 0009 fun
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+-- guestbook decorations
+insert into public.guestbook(room_id, body, sticker, paper, doodle) values ((select v from t where k='room')::uuid, '꾸민 글', '🐱', 'mint', 'data:image/png;base64,AAAA');
+do $$ begin begin insert into public.guestbook(room_id, body, doodle) values ((select v from t where k='room')::uuid, 'x', 'javascript:alert(1)'); raise exception 'FAIL bad doodle';
+  exception when check_violation then null; end; end $$;
+do $$ begin begin insert into public.guestbook(room_id, body, paper) values ((select v from t where k='room')::uuid, 'x', 'red'); raise exception 'FAIL bad paper';
+  exception when check_violation then null; end; end $$;
+-- care: A feeds B's cat → +5; again too soon; stranger D can't
+do $$ declare c0 int; c1 int; begin
+  c0 := (select coins from public.profiles where id = auth.uid());
+  c1 := public.care_cat('00000000-0000-0000-0000-00000000000b', 'feed');
+  if c1 - c0 <> 5 then raise exception 'FAIL care reward (% → %)', c0, c1; end if;
+  begin perform public.care_cat('00000000-0000-0000-0000-00000000000b', 'feed'); raise exception 'FAIL feed twice';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  if public.care_cat(auth.uid(), 'pet') is not null then raise exception 'FAIL coins for petting own cat'; end if;
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+do $$ begin begin perform public.care_cat('00000000-0000-0000-0000-00000000000b', 'pet'); raise exception 'FAIL stranger care';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
+-- today's question: B can't see A's answer until B answers; friend C can't answer
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into public.answers(room_id, body) values ((select v from t where k='room')::uuid, '너랑 통화한 거');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+do $$ begin if (select count(*) from public.answers) <> 0 then raise exception 'FAIL answer visible before answering'; end if; end $$;
+do $$ declare c0 int; begin c0 := (select coins from public.profiles where id = auth.uid());
+  insert into public.answers(room_id, body) values ((select v from t where k='room')::uuid, '산책');
+  if (select count(*) from public.answers) <> 2 then raise exception 'FAIL answers not revealed'; end if;
+  if (select coins from public.profiles where id = auth.uid()) - c0 <> 10 then raise exception 'FAIL answer reward'; end if; end $$;
+do $$ begin begin insert into public.answers(room_id, body, day) values ((select v from t where k='room')::uuid, '어제', (now() at time zone 'UTC')::date - 1); raise exception 'FAIL backdated answer';
+  exception when insufficient_privilege then null; end; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+do $$ begin begin insert into public.answers(room_id, body) values ((select v from t where k='room')::uuid, '친구'); raise exception 'FAIL friend answered';
+  exception when insufficient_privilege then null; end; end $$;
+-- game reward once a day, stats for members only
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+do $$ begin if public.claim_game() is null or public.claim_game() is not null then raise exception 'FAIL game reward once'; end if; end $$;
+do $$ declare s jsonb := public.room_stats((select v from t where k='room')::uuid); begin
+  if (s->>'answers')::int <> 1 or (s->>'care')::int < 2 or (s->>'games')::int <> 1 or (s->>'guests')::int < 1 then raise exception 'FAIL stats %', s; end if; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+do $$ begin begin perform public.room_stats((select v from t where k='room')::uuid); raise exception 'FAIL stranger stats';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
+reset role;
 select 'ALL LIVE TESTS PASSED' as result,
   (select skin from public.rooms limit 1) as skin,
   (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a') as myungji_coins;

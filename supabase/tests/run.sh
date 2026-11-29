@@ -17,5 +17,6 @@ $P -f $H/../migrations/0005_profile_bio_country.sql
 $P -f $H/../migrations/0006_room_bgm.sql
 $P -f $H/../migrations/0007_more_coins.sql
 $P -f $H/../migrations/0008_welcome_coins.sql
+$P -f $H/../migrations/0009_fun.sql
 cat $H/rls_test.sql $H/live_test.sql > $D/all.sql
 $P -f $D/all.sql

@@ -88,7 +88,8 @@ const strip = (id, pre) => (id ? id.replace(pre, '') : null);
 // functions the miniroom may ask the app to run (everything else is refused)
 const CALLS = { postGuestbook: api.postGuestbook, markGuestbookRead: api.markGuestbookRead, postDiary: api.postDiary, likeDiary: api.likeDiary,
   uploadPhoto: api.uploadPhoto, updateRoom: api.updateRoom, setRoomSkin: api.setRoomSkin, buyItem: api.buyItem, pickColor: api.pickColor,
-  equipOutfit: api.equipOutfit, equipAcc: api.equipAcc, joinWithCode: api.joinWithCode, updateProfile: api.updateProfile };
+  equipOutfit: api.equipOutfit, equipAcc: api.equipAcc, joinWithCode: api.joinWithCode, updateProfile: api.updateProfile,
+  careCat: api.careCat, loadAnswers: api.loadAnswers, answerQuestion: api.answerQuestion, claimGame: api.claimGame, roomStats: api.roomStats };
 
 async function room(id, popup = false) {
   const data = await api.loadRoom(id);
@@ -106,14 +107,14 @@ async function room(id, popup = false) {
   const frame = h('iframe', { class: 'miniroom popup', src: '/room.html?live' + (popup ? '&popup' : '') + '&v=' + Date.now(), title: data.room.name, allow: 'fullscreen; clipboard-write', allowfullscreen: true });
   const send = (msg) => frame.contentWindow?.postMessage({ nyang: 1, ...msg }, location.origin);
   const look = (uid) => { const p = prof[uid] || {}; const st = stat[uid];
-    return { uid, role: members[uid], name: p.nickname || '…', color: p.cat_color, outfit: strip(p.outfit_id, /^outfit:/), acc: strip(p.acc_id, /^acc:/), tz: p.timezone, country: p.country, bio: p.bio,
+    return { uid, role: members[uid], name: p.nickname || '…', color: p.cat_color, outfit: strip(p.outfit_id, /^outfit:/), acc: strip(p.acc_id, /^acc:/), tz: p.timezone, country: p.country, bio: p.bio, fed_at: p.fed_at, petted_at: p.petted_at,
       status: st ? { manual: st.manual, auto: st.auto } : null }; };
   // who else is drawn in the room: the residents always, friends while they are online
   const others = () => Object.keys(members).filter((u) => u !== me.id && (members[u] === 'resident' || online.has(u))).slice(0, 3).map(look);
   const nameOf = (uid) => prof[uid]?.nickname || '…';
   const withLikes = (rows) => rows.map((r) => ({ id: r.id, author: r.author_id, name: nameOf(r.author_id), color: prof[r.author_id]?.cat_color, mood: r.mood, body: r.body, created_at: r.created_at, likes: (r.diary_likes || []).map((l) => l.user_id) }));
   const withUrls = async (rows) => { const urls = await api.photoUrls(rows.map((r) => r.path)).catch(() => ({})); return rows.filter((r) => urls[r.path]).map((r) => ({ url: urls[r.path], created_at: r.created_at })); };
-  const gbOut = (r) => ({ id: r.id, author: r.author_id, name: nameOf(r.author_id), color: prof[r.author_id]?.cat_color, body: r.body, secret: r.secret, created_at: r.created_at });
+  const gbOut = (r) => ({ id: r.id, author: r.author_id, name: nameOf(r.author_id), color: prof[r.author_id]?.cat_color, body: r.body, secret: r.secret, sticker: r.sticker, paper: r.paper, doodle: r.doodle, created_at: r.created_at });
 
   // codes / back / logout now live in the minihompy's 설정 tab (room.html)
   const pdot = { className: '' };
@@ -121,7 +122,7 @@ async function room(id, popup = false) {
   document.body.classList.add('popup');
   document.title = data.room.name + ' · ' + L().brand;
   app.replaceChildren(frame);
-  let lastAct = null;   // last coin-earning action, to label the reward toast
+  let lastAct = null; let seen = null;   // seen: who was online at the last presence sync (for the visitor bell)   // last coin-earning action, to label the reward toast
   const setCoins = (c, msg) => { if (c == null) return; profile.coins = c; const el = document.getElementById('coinsTop'); if (el) el.textContent = '🪙 ' + c; send({ type: 'coins', coins: c, toast: msg }); };
 
   // iframe → app
@@ -137,6 +138,7 @@ async function room(id, popup = false) {
       else if (d.type === 'chat') await api.sendChat(id, d.text);
       else if (d.type === 'move') sub.move(d.x, d.y);
       else if (d.type === 'emote') sub.emote(d.k);
+      else if (d.type === 'game') sub.game(d.g);
       else if (d.type === 'nav') location.hash = '#/';
       else if (d.type === 'logout') await logout();
       else if (d.type === 'lang') setLang(d.v === 'en' ? 'en' : 'ko');
@@ -166,6 +168,8 @@ async function room(id, popup = false) {
       if (p.id === me.id && typeof p.coins === 'number' && p.coins !== profile.coins) { const d = p.coins - profile.coins; const why = lastAct && Date.now() - lastAct.t < 8000 ? L().why[lastAct.fn] : d === 3 ? L().why.liked : null; setCoins(p.coins, d > 0 && why ? L().earned(d, why) : undefined); } },
     onMove: (p) => { if (p.user !== me.id) send({ type: 'move', uid: p.user, x: p.x, y: p.y }); },
     onEmote: (p) => { if (p.user !== me.id) send({ type: 'emote', uid: p.user, k: p.k }); },
+    onGame: (p) => { if (p.user !== me.id) send({ type: 'game', uid: p.user, g: p.g }); },
+    onAnswer: (a) => { if (a.user_id !== me.id) send({ type: 'answers' }); },
     onRoom: (r) => { data.room = r; send({ type: 'room', room: r }); },
     onGuestbook: (r) => send({ type: 'gb', row: gbOut(r) }),
     onDiary: async () => send({ type: 'diary', diary: withLikes(await api.loadDiary(id)) }),
@@ -175,7 +179,9 @@ async function room(id, popup = false) {
     onPresence: (state) => { const before = [...online].sort().join();
       online = new Set(Object.values(state).flat().map((x) => x.user)); online.add(me.id);
       pdot.className = 'dot' + (online.has(partnerId()) ? ' on' : '');
-      if ([...online].sort().join() !== before) send({ type: 'roster', others: others() }); },
+      if ([...online].sort().join() !== before) send({ type: 'roster', others: others() });
+      if (seen) for (const u of online) if (u !== me.id && !seen.has(u)) send({ type: 'bell', uid: u, name: nameOf(u) });
+      seen = new Set(online); },
   });
 
   // coins: daily check-in now, heartbeat every minute, together bonus every 5 minutes

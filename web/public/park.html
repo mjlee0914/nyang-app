@@ -13,18 +13,19 @@
 .stage{border:2px solid #2f3a33;border-radius:12px;overflow:hidden;background:#dfeee0}canvas#park{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
 .hint{font-size:13px;color:#777;margin:6px 2px 0}
 .side{display:flex;flex-direction:column;gap:8px;min-width:0}.sec{font-size:15px;color:#3d8b4a;border-bottom:2px solid #c9d6cc;padding-bottom:3px}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.acts .b{padding:6px 2px;font-size:13px}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.nowtxt{flex:1;font-size:14px;background:#f2fbf3;border:1px solid #cfe6d2;border-radius:6px;padding:6px 8px}
+.stage{position:relative}#pop{position:absolute;transform:translate(-50%,calc(-100% - 6px));display:none;gap:4px;flex-wrap:nowrap;z-index:5;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}#pop.show{display:flex}#pop button{font:inherit;font-size:14px;white-space:nowrap;background:#fff;border:2px solid #5a3f3a;border-radius:999px;padding:5px 10px;cursor:pointer;color:#3b2c35;animation:popin .15s ease-out}#pop button:hover{background:#fff2f7;border-color:#ff5a8a}@keyframes popin{from{transform:scale(.7);opacity:0}}
 .log{flex:1;min-height:140px;max-height:300px;overflow:auto;font-family:Gaegu,sans-serif;font-size:17px;line-height:1.25;background:#fafcfa;border:1px solid #e1e8e2;border-radius:8px;padding:6px 8px}
 .log div{border-bottom:1px dotted #e1e8e2;padding:2px 0;word-break:break-word}
 #chat{display:flex;gap:6px}#msg{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid #c9d6cc;border-radius:6px;padding:7px 9px}
 .note{font-size:12px;color:#999}
 #toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-30px);opacity:0;background:#3b2c35;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;transition:.25s;z-index:9;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
 body.popup .wrap,body.embed .wrap{max-width:none}
-@media (max-width:860px){.wrap{padding:0}.book{border-radius:0;padding:6px}.inner{grid-template-columns:1fr;border-radius:12px;padding:8px}.top h1{font-size:18px}.acts{grid-template-columns:repeat(4,1fr)}.log{max-height:160px;min-height:90px}}
+@media (max-width:860px){.wrap{padding:0}.book{border-radius:0;padding:6px}.inner{grid-template-columns:1fr;border-radius:12px;padding:8px}.top h1{font-size:18px}.log{max-height:160px;min-height:90px}}
 </style></head><body>
 <div class="wrap"><div class="book"><div class="inner">
  <div class="top"><h1 id="ttl"></h1><span class="cnt" id="cnt"></span><span class="sp"></span><button class="b" id="muteBtn" type="button"></button><button class="b" id="homeBtn" type="button"></button></div>
- <div><div class="stage"><canvas id="park"></canvas></div><p class="hint" id="hint"></p></div>
+ <div><div class="stage"><canvas id="park"></canvas><div id="pop"></div></div><p class="hint" id="hint"></p></div>
  <div class="side"><div class="sec">🐾 <span id="whatL"></span></div><div class="acts" id="acts"></div>
   <div class="sec">💬 <span id="chatL"></span></div><div class="log" id="log" aria-live="polite"></div>
   <form id="chat"><input id="msg" maxlength="120" autocomplete="off"><button class="btnpx" id="sendBtn"></button></form><p class="note" id="demoNote"></p></div>
@@ -60,12 +61,12 @@ const post=(type,data={})=>{if(LIVE)parent.postMessage(Object.assign({nyang:1,ty
 let lang=(()=>{try{return localStorage.getItem('nyang-lang')||((navigator.language||'').startsWith('ko')?'ko':'en')}catch(e){return'ko'}})();
 const KO=()=>lang==='ko';
 const TX={
- ko:{title:'🌳 냥냥 공원',home:'🏠 우리 집으로',online:n=>`🐾 지금 공원에 ${n}마리`,hint:'바닥을 누르면 걸어가요 · 의자나 매트를 누르면 앉아요',say:'모두에게 말하기… (/하트 /손인사)',send:'보내기',stop:'그만하기',
-  full:'자리가 다 찼어요. 조금 있다가 다시!',acts:{bench:'🪑 벤치',bbq:'🔥 바베큐',dance:'💃 춤추기',movie:'🎬 영화',coffee:'☕ 커피',drink:'🧋 음료',snack:'🍡 간식',beanbag:'🛋️ 빈백',yoga1:'🧘 요가',yoga2:'🐕 다운독',picnic:'🧺 피크닉'},
+ ko:{title:'🌳 냥냥 공원',home:'🏠 우리 집으로',online:n=>`🐾 지금 공원에 ${n}마리`,hint:'벤치·그릴·매트 같은 물건을 누르면 바로 옆에 할 수 있는 버튼이 떠요 · 바닥을 누르면 걸어가요',say:'모두에게 말하기… (/하트 /손인사)',send:'보내기',stop:'그만하기',
+  full:'자리가 다 찼어요. 조금 있다가 다시!',acts:{bench:'🪑 앉기',bbq:'🔥 고기 굽기',dance:'💃 춤추기',movie:'🎬 영화 보기',coffee:'☕ 커피 마시기',drink:'🧋 음료 마시기',snack:'🍡 간식 먹기',beanbag:'🛋️ 눕기',yoga1:'🧘 나무 자세',yoga2:'🐕 다운독',picnic:'🧺 피크닉'},now:'지금',idle:'산책 중',tapobj:'물건을 누르면 할 수 있는 게 떠요',
   doing:{bench:'벤치에서 쉬는 중',bbq:'바베큐 굽는 중',dance:'춤추는 중',movie:'영화 보는 중',coffee:'커피 마시는 중',drink:'음료 마시는 중',snack:'간식 먹는 중',beanbag:'빈백에서 뒹굴',yoga1:'요가 중',yoga2:'요가 중',picnic:'피크닉 중'},
   movie:'냥냥 극장',arrive:n=>`🔔 ${n}님이 공원에 왔어요`,leave:n=>`${n}님이 집에 갔어요`,muted:'🙈 채팅 숨기기',unmute:'💬 채팅 보기',demo:'데모: 다른 고양이들은 봇이에요'},
- en:{title:'🌳 Nyang Park',home:'🏠 Go home',online:n=>`🐾 ${n} cats in the park`,hint:'Tap the ground to walk · tap a seat or mat to sit',say:'Say something to everyone… (/heart /wave)',send:'Send',stop:'Stop',
-  full:'All seats are taken — try again soon!',acts:{bench:'🪑 Bench',bbq:'🔥 BBQ',dance:'💃 Dance',movie:'🎬 Movie',coffee:'☕ Coffee',drink:'🧋 Drink',snack:'🍡 Snack',beanbag:'🛋️ Beanbag',yoga1:'🧘 Yoga',yoga2:'🐕 Down dog',picnic:'🧺 Picnic'},
+ en:{title:'🌳 Nyang Park',home:'🏠 Go home',online:n=>`🐾 ${n} cats in the park`,hint:'Tap a bench, grill or mat and its buttons pop up right next to it · tap the ground to walk',say:'Say something to everyone… (/heart /wave)',send:'Send',stop:'Stop',
+  full:'All seats are taken — try again soon!',acts:{bench:'🪑 Sit',bbq:'🔥 Grill',dance:'💃 Dance',movie:'🎬 Watch',coffee:'☕ Have coffee',drink:'🧋 Get a drink',snack:'🍡 Snack',beanbag:'🛋️ Lie down',yoga1:'🧘 Tree pose',yoga2:'🐕 Down dog',picnic:'🧺 Picnic'},now:'Now',idle:'strolling',tapobj:'Tap things in the park to see what you can do',
   doing:{bench:'resting on a bench',bbq:'grilling',dance:'dancing',movie:'watching a movie',coffee:'having coffee',drink:'sipping a drink',snack:'snacking',beanbag:'lazing on a beanbag',yoga1:'doing yoga',yoga2:'doing yoga',picnic:'having a picnic'},
   movie:'Nyang Cinema',arrive:n=>`🔔 ${n} came to the park`,leave:n=>`${n} went home`,muted:'🙈 Hide chat',unmute:'💬 Show chat',demo:'Demo: the other cats are bots'}};
 const L=()=>TX[lang];
@@ -155,6 +156,9 @@ for(const o of OBJS){const d=OBJ[o.key];if(!d)continue;const fx=o.x,fy=o.y,bw=d.
  else if(o.key==='stage'){for(const [ax,ay] of [[1.0,2.05],[2.5,2.05],[4.0,2.05],[1.75,2.85],[3.25,2.85]])spot('dance','dance',fx+ax,fy+ay,o)}}
 // which spot types an activity button looks for (and the pose to use there)
 const ACTS={bench:[['bench']],bbq:[['bbq']],dance:[['dance']],movie:[['movie']],coffee:[['coffee']],drink:[['drink']],snack:[['snack']],beanbag:[['beanbag']],yoga1:[['yoga','yoga1']],yoga2:[['yoga','yoga2']],picnic:[['picnic']]};
+const OBJ_ACTS={bench:['bench'],bbq_table:['snack'],movie_seat:['movie'],screen:['movie'],popcorn_cart:['movie'],cafe_table:['coffee'],coffee_cart:['coffee','drink'],beanbag_pink:['beanbag'],beanbag_mint:['beanbag'],beanbag_yellow:['beanbag'],
+ picnic_mat:['picnic','snack'],yoga_mat_purple:['yoga1','yoga2'],yoga_mat_blue:['yoga1','yoga2'],bbq_grill_0:['bbq'],drink_stand:['drink'],vending:['drink'],snack_stand:['snack'],stage:['dance'],speaker_0:['dance']};
+const ZONES=[['🎬','movie',4.6,2.3],['💃','dance',37.5,1.4],['🔥','bbq',8,11.2],['☕','coffee',39,17],['🧋','drink',39,10.9],['🧘','yoga1',6,22.2],['🛋️','beanbag',37,21.2],['🧺','picnic',43.5,21.2]];
 const FRONT={bench:'bench_front',bbq_table:'bbq_table_front',movie_seat:'movie_seat_front',cafe_table:'cafe_table_front',beanbag_pink:'beanbag_pink_front',beanbag_mint:'beanbag_mint_front',beanbag_yellow:'beanbag_yellow_front'};
 
 // ---------------- ground render (two frames for water)
@@ -195,7 +199,7 @@ function routeTo(c,px,py){const [sx,sy]=tileAt(c.x,c.y);let [tx,ty]=tileAt(px,py
 const taken=()=>{const t=new Set();for(const c of cats.values())if(c.spot)t.add(c.spot);return t};
 function goSpot(c,s,pose){c.spot=s.id;c.pose=null;c.wantPose=pose||s.pose;routeTo(c,s.x,s.y)}
 function walkTo(c,px,py){c.spot=null;c.pose=null;c.wantPose=null;routeTo(c,px,py)}
-function pickSpot(c,act){const t=taken();let best=null,bd=1e9;for(const [type,pose] of ACTS[act]){for(const s of SPOTS){if(s.type!==type||(t.has(s.id)&&c.spot!==s.id))continue;const d=Math.hypot(s.x-c.x,s.y-c.y);if(d<bd){bd=d;best=[s,pose]}}}return best}
+function pickSpot(c,act,near){const t=taken();let best=null,bd=1e9;for(const [type,pose] of ACTS[act]){for(const s of SPOTS){if(s.type!==type||(t.has(s.id)&&c.spot!==s.id))continue;const d=near&&s.obj===near?-1:Math.hypot(s.x-c.x,s.y-c.y)+(near?Math.hypot(s.x-near.x*TS,s.y-near.y*TS)*3:0);if(d<bd){bd=d;best=[s,pose]}}}return best}
 function step(c,dt){if(!c.path.length){if(c.spot&&!c.pose){const s=SPOTS.find(s=>s.id===c.spot);if(s&&Math.hypot(s.x-c.x,s.y-c.y)<3){c.x=s.x;c.y=s.y;c.pose=c.wantPose||s.pose}}return}
  const [tx,ty]=c.path[0];const dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy),sp=0.075*dt;
  if(Math.abs(dx)>Math.abs(dy))c.dir=dx>0?3:2;else c.dir=dy>0?0:1;
@@ -222,6 +226,9 @@ function loop(now){const dt=Math.min(50,now-last);last=now;const t=Date.now();
  for(const c of cats.values())ents.push({y:c.y,draw:()=>{const moving=c.path.length>0;const im=c.pose?poseFrame(c,c.pose,t+(c.id.length*97)):moving?walkFrame(c,c.dir,Math.floor(c.frame/130)):standFrame(c);
    ctx.globalAlpha=0.18;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(c.x*S,(c.y-1)*S,7*S,2.5*S,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.drawImage(im,(c.x-12)*S,(c.y-31)*S,CW*S,CH*S)}});
  ents.sort((a,b)=>a.y-b.y);for(const e of ents)e.draw();
+ if(POP){const d=OBJ[POP.key];const bottom=(POP.y+d.footH)*TS;ctx.strokeStyle='#ff5a8a';ctx.lineWidth=3;ctx.setLineDash([6,4]);ctx.strokeRect((POP.x*TS-2)*S,(bottom-d.h-2)*S,(d.w+4)*S,(d.h+4)*S);ctx.setLineDash([])}
+ ctx.font=`${7*S}px DotGothic16, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';for(const [ic,act,zx,zy] of ZONES){const bob=Math.sin(t/500+zx)*1.5;const lab=ic+' '+L().acts[act].replace(/^\S+\s/,'');const w=ctx.measureText(lab).width+8*S,X=zx*TS*S,Y=(zy*TS+bob)*S;
+  ctx.globalAlpha=0.9;ctx.fillStyle='#fffdf5';ctx.strokeStyle='#5a3f3a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(X-w/2,Y-6*S,w,12*S,6*S):ctx.rect(X-w/2,Y-6*S,w,12*S);ctx.fill();ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#5a3f3a';ctx.fillText(lab,X,Y)}
  if(night()){ctx.fillStyle='rgba(24,26,70,0.2)';ctx.fillRect(0,0,cv.width,cv.height);for(const o of OBJS)if(o.anim==='lamp'){const cx=(o.x*TS+8)*S,cy=(o.y*TS-14)*S;const g=ctx.createRadialGradient(cx,cy,2,cx,cy,34*S);g.addColorStop(0,'rgba(255,232,150,0.45)');g.addColorStop(1,'rgba(255,232,150,0)');ctx.fillStyle=g;ctx.fillRect(cx-34*S,cy-34*S,68*S,68*S)}}
  // name tags + bubbles
  ctx.textAlign='center';ctx.textBaseline='middle';
@@ -234,11 +241,17 @@ function loop(now){const dt=Math.min(50,now-last);last=now;const t=Date.now();
 
 // ---------------- input
 function canvasPt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*PW/r.width,(e.clientY-r.top)*PH/r.height]}
-cv.addEventListener('pointerdown',e=>{if(!me)return;const [px,py]=canvasPt(e);
- // tapped near a free seat? sit there
- const t=taken();let best=null,bd=14;for(const s of SPOTS){const d=Math.hypot(s.x-px,s.y-8-py);if(d<bd&&(!t.has(s.id)||me.spot===s.id)){bd=d;best=s}}
- if(best){goSpot(me,best);share()}else{walkTo(me,px,py);share()}});
-function doAct(act){if(!me)return;const r=pickSpot(me,act);if(!r){flash(L().full);return}goSpot(me,r[0],r[1]);share();renderUI()}
+function objAt(px,py){let hit=null;for(const o of OBJS){const d=OBJ[o.key];if(!d||!OBJ_ACTS[o.key.replace(/_1$/,'_0')]&&!OBJ_ACTS[o.key])continue;const x0=o.x*TS,y1=(o.y+d.footH)*TS,y0=y1-d.h;if(px>=x0-2&&px<=x0+d.w+2&&py>=y0-2&&py<=y1+2){if(!hit||y1>hit.b)hit={o,b:y1}}}return hit&&hit.o}
+let POP=null;
+function hidePop(){POP=null;$('pop').classList.remove('show')}
+function showPop(o){const d=OBJ[o.key],acts=OBJ_ACTS[o.key];if(!acts)return;POP=o;const el=$('pop');el.innerHTML='';
+ for(const a of acts){const b=document.createElement('button');b.type='button';b.textContent=L().acts[a];b.onclick=ev=>{ev.stopPropagation();hidePop();doAct(a,o)};el.append(b)}
+ const r=cv.getBoundingClientRect(),k=r.width/PW;el.style.left=((o.x*TS+d.w/2)*k)+'px';el.style.top=(((o.y+d.footH)*TS-d.h)*k)+'px';el.classList.add('show');const half=el.offsetWidth/2+4,lx=parseFloat(el.style.left);el.style.left=Math.max(half,Math.min(r.width-half,lx))+'px';if(parseFloat(el.style.top)<el.offsetHeight+10)el.style.top=(((o.y+d.footH)*TS)*k+el.offsetHeight+12)+'px';clearTimeout(showPop.t);showPop.t=setTimeout(hidePop,5000)}
+cv.addEventListener('pointermove',e=>{const [px,py]=canvasPt(e);cv.style.cursor=objAt(px,py)?'pointer':'default'});
+cv.addEventListener('pointerdown',e=>{if(!me)return;const [px,py]=canvasPt(e);const o=objAt(px,py);
+ if(o){showPop(o);return}
+ hidePop();walkTo(me,px,py);share();renderUI()});
+function doAct(act,near){if(!me)return;const r=pickSpot(me,act,near);if(!r){flash(L().full);return}goSpot(me,r[0],r[1]);share();renderUI()}
 function share(){if(!me)return;post('pstate',{x:Math.round(me.path.length?me.path[me.path.length-1][0]:me.x),y:Math.round(me.path.length?me.path[me.path.length-1][1]:me.y),spot:me.spot,pose:me.wantPose||null})}
 function flash(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(()=>el.classList.remove('show'),2000)}
 function log(t){const el=$('log');const d=document.createElement('div');d.textContent=t;el.append(d);while(el.children.length>40)el.firstChild.remove();el.scrollTop=el.scrollHeight}
@@ -246,9 +259,11 @@ $('chat').addEventListener('submit',e=>{e.preventDefault();const v=$('msg').valu
  const em=v==='/하트'||v==='/heart'?'💗':v==='/손인사'||v==='/wave'?'👋':null;const text=em?em+em+em:v;say(me,text);log(me.name+': '+text);post('pchat',{text})});
 function renderUI(){document.documentElement.lang=lang;$('ttl').textContent=L().title;$('homeBtn').textContent=L().home;$('hint').textContent=L().hint;$('msg').placeholder=L().say;$('sendBtn').textContent=L().send;
  $('cnt').textContent=L().online(cats.size);$('muteBtn').textContent=muted?L().unmute:L().muted;
- const a=$('acts');a.innerHTML='';for(const k of Object.keys(ACTS)){const b=document.createElement('button');b.type='button';b.className='b'+(me&&me.wantPose===(ACTS[k][0][1]||ACTS[k][0][0])&&me.spot&&SPOTS.find(s=>s.id===me.spot)?.type===ACTS[k][0][0]?' on':'');b.textContent=L().acts[k];b.onclick=()=>doAct(k);a.append(b)}
- const st=document.createElement('button');st.type='button';st.className='b';st.textContent='✋ '+L().stop;st.onclick=()=>{if(!me)return;const [x,y]=nearestFree(...tileAt(me.x,me.y+16));walkTo(me,x*TS+8,y*TS+11);share();renderUI()};a.append(st);
- $('demoNote').textContent=LIVE?'':L().demo;$('whatL').textContent=KO()?'뭐 할까?':'What to do?';$('chatL').textContent=KO()?'공원 수다':'Park chat'}
+ const a=$('acts');a.innerHTML='';const pose=me&&me.spot?me.wantPose:null;const k=pose&&Object.keys(L().doing).find(k=>k===pose||(ACTS[k]&&ACTS[k][0][1]===pose)||(ACTS[k]&&!ACTS[k][0][1]&&ACTS[k][0][0]===pose));
+ const now=document.createElement('span');now.className='nowtxt';now.textContent=L().now+': '+(k?L().doing[k]:L().idle);a.append(now);
+ if(pose){const st=document.createElement('button');st.type='button';st.className='b';st.textContent='✋ '+L().stop;st.onclick=()=>{if(!me)return;const [x,y]=nearestFree(...tileAt(me.x,me.y+16));walkTo(me,x*TS+8,y*TS+11);share();renderUI()};a.append(st)}
+ const tip=document.createElement('p');tip.className='note';tip.style.margin='0';tip.style.flexBasis='100%';tip.textContent='💡 '+L().tapobj;a.append(tip);
+ $('demoNote').textContent=LIVE?'':L().demo;$('whatL').textContent=KO()?'내 고양이':'My cat';$('chatL').textContent=KO()?'공원 수다':'Park chat'}
 $('homeBtn').onclick=()=>{if(LIVE)post('phome');else location.href='index.html'};
 $('muteBtn').onclick=()=>{muted=!muted;renderUI()};
 

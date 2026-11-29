@@ -263,7 +263,7 @@ input,textarea{cursor:text;animation:none}
 
     <div class="pageR" id="editPanel" style="padding:8px;border:1px dashed #9fd0ad;border-radius:6px">
      <div class="sec"><span data-i="decorate"></span><small id="selInfo"></small></div>
-     <div class="g2" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><button class="b" id="delBtn" type="button"></button><button class="b" id="resetBtn" type="button"></button></div>
+     <div class="g2" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:6px"><button class="b" id="delBtn" type="button"></button><button class="b" id="starterBtn" type="button"></button><button class="b" id="resetBtn" type="button"></button></div>
      <div class="sec"><span data-i="inventory"></span></div><div class="inv" id="inv"></div>
      <div class="sec" style="margin-top:8px"><span id="paintT"></span><small id="paintS"></small></div><div class="paintbar" id="paintBar"></div>
     </div>
@@ -341,7 +341,7 @@ const T={
   mycoins:'내 코인',color_note:'가입할 때 한 번 무료로 고르고, 바꾸려면 🪙300 코인이 필요해요.',demo_coin:'🪙 +300 받기 (데모용)',
   cc_q:(c)=>`🪙300 코인을 써서 ${c} 고양이로 바꿀까요?`,cc_yes:'바꾸기',cc_no:'취소',no_coins:'코인이 부족해요 🥲',changed:'고양이 색을 바꿨어요!',
   ob_title:'나의 고양이를 골라주세요',ob_sub:'가입 축하해요! 첫 고양이는 무료, 🪙5000 코인도 드려요 🎁',ob_go:'이 고양이로 시작하기',ob_note:'나중에 바꾸려면 코인이 필요해요.',
-  decorate:'🛋️ 꾸미기',edit:'🛋️ 꾸미기',done:'✔ 완료',remove:'📦 보관함으로',inventory:'가구 추가',reset:'처음 배치로',
+  decorate:'🛋️ 꾸미기',edit:'🛋️ 꾸미기',done:'✔ 완료',remove:'📦 보관함으로',inventory:'가구 추가',reset:'🧹 모두 비우기',starter:'🛋️ 기본 가구 세트',
   sel_none:'가구를 눌러서 고르세요.',sel:(n)=>`선택: ${n}`,blocked:'거기엔 놓을 수 없어요',nospace:'빈 자리가 없어요',
   cname:{red:'빨냥',orange:'주냥',yellow:'노냥',green:'초냥',blue:'파냥',navy:'남냥',purple:'보냥',white:'흰냥',gray:'회냥',black:'깜냥'},
   days:['일','월','화','수','목','금','토'],tz:{'Asia/Seoul':'한국','Europe/Stockholm':'스웨덴'},prof_time:'지금 시간',eden_sleep:'자고 있을 시간 🌙',
@@ -368,7 +368,7 @@ const T={
   mycoins:'My coins',color_note:'Your first pick at sign-up is free. Changing later costs 🪙300.',demo_coin:'🪙 +300 (demo only)',
   cc_q:(c)=>`Spend 🪙300 to switch to ${c}?`,cc_yes:'Switch',cc_no:'Cancel',no_coins:'Not enough coins 🥲',changed:'Cat color changed!',
   ob_title:'Choose your cat',ob_sub:'Welcome! Your first cat is free, plus 🪙5000 coins 🎁',ob_go:'Start with this cat',ob_note:'Changing it later costs coins.',
-  decorate:'🛋️ Decorate',edit:'🛋️ Decorate',done:'✔ Done',remove:'📦 Put away',inventory:'Add furniture',reset:'Reset layout',
+  decorate:'🛋️ Decorate',edit:'🛋️ Decorate',done:'✔ Done',remove:'📦 Put away',inventory:'Add furniture',reset:'🧹 Clear all',starter:'🛋️ Starter set',
   sel_none:'Tap a piece of furniture.',sel:(n)=>`Selected: ${n}`,blocked:"Can't place it there",nospace:'No free space',
   cname:{red:'Red',orange:'Orange',yellow:'Yellow',green:'Green',blue:'Blue',navy:'Navy',purple:'Purple',white:'White',gray:'Gray',black:'Black'},
   days:['SUN','MON','TUE','WED','THU','FRI','SAT'],tz:{'Asia/Seoul':'Korea','Europe/Stockholm':'Sweden'},prof_time:'Local time',eden_sleep:'probably asleep 🌙',
@@ -484,11 +484,12 @@ const ZONES_FRIEND={study:{x:3,y:4,w:8,h:6,mat:'none'},kitchen:{x:11,y:4,w:8,h:7
 const MATS=[['carpet','🩷 핑크 카펫','🩷 Pink carpet'],['check','💛 레몬 체크','💛 Lemon check'],['tile','🩵 하늘 타일','🩵 Sky tiles'],['rubber','💜 라벤더 매트','💜 Lavender mat']];
 let DECOR=LIVE?null:(()=>{try{return JSON.parse(localStorage.getItem('nyang-decor')||'null')}catch(e){return null}})();
 function decorFromZones(Z){const m={},t=[];for(const k in Z){const z=Z[k];if(z.mat&&z.mat!=='none'){m[z.mat]=m[z.mat]||[];for(let y=z.y;y<z.y+z.h;y++)for(let x=z.x;x<z.x+z.w;x++)m[z.mat].push([x,y])}if(L().rooms[k])t.push([L().rooms[k],+(z.x+z.w-1.3).toFixed(2),+(z.y+z.h-0.6).toFixed(2)])}return{m,t}}
-const activeDecor=()=>visiting?decorFromZones(ZONES_FRIEND):(DECOR||decorFromZones(ZONES_HOME));
+const EMPTY_DECOR=()=>({m:{},t:[]});
+const activeDecor=()=>visiting?decorFromZones(ZONES_FRIEND):(DECOR||(LIVE?EMPTY_DECOR():decorFromZones(ZONES_HOME)));
 let PAINT=null;function paintGrid(){const g=[];for(let y=0;y<MH;y++)g.push(Array(MW).fill(null));const d=activeDecor();for(const k in d.m)for(const [x,y] of d.m[k]||[])if(g[y]&&x>=0&&x<MW&&MATS.some(m=>m[0]===k))g[y][x]=k;return PAINT=g}
 function decorFromPaint(){const m={};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const k=PAINT&&PAINT[y][x];if(k)(m[k]=m[k]||[]).push([x,y])}return m}
 let decorT;function saveDecor(){if(visiting)return;clearTimeout(decorT);decorT=setTimeout(()=>{if(LIVE){if(LV.guest)return;LV.decorSig=JSON.stringify(DECOR);call('updateRoom',[LV.roomId,{decor:DECOR}]).catch(liveErr)}else try{localStorage.setItem('nyang-decor',JSON.stringify(DECOR))}catch(e){}},500)}
-const ensureDecor=()=>{if(!DECOR)DECOR=JSON.parse(JSON.stringify(decorFromZones(ZONES_HOME)));return DECOR};
+const ensureDecor=()=>{if(!DECOR)DECOR=LIVE?EMPTY_DECOR():JSON.parse(JSON.stringify(decorFromZones(ZONES_HOME)));return DECOR};
 let THEME={wall:'#ffe4d1',dot:'#ffcfae',wallKey:'wall'};
 const grid=[];for(let y=0;y<MH;y++){grid.push(new Array(MW).fill(0))}
 const TAGR=[];
@@ -860,15 +861,16 @@ function renderPaintBar(){const ko=lang==='ko';$('paintT').textContent=ko?'🧩 
  const bar=$('paintBar');bar.innerHTML='';const mk=(k,t)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=edit.paint===k?'on':'';b.onclick=()=>{edit.paint=edit.paint===k?null:k;edit.sel=null;renderEdit()};bar.append(b)};
  for(const [k,ko2,en] of MATS)mk(k,ko?ko2:en);mk('erase',ko?'🧽 지우기':'🧽 Erase');
  const add=document.createElement('button');add.type='button';add.textContent=ko?'🏷️ 태그 추가':'🏷️ Add tag';add.onclick=()=>{const d=ensureDecor();if(d.t.length>=12){flash(ko?'태그는 12개까지예요':'Up to 12 tags');return}const v=(prompt(ko?'태그 이름 (최대 12자)':'Tag name (max 12)',ko?'🏠 거실':'🏠 Living')||'').trim().slice(0,12);if(!v)return;d.t.push([v,16,12]);saveDecor()};bar.append(add);
- const rs=document.createElement('button');rs.type='button';rs.textContent=ko?'↺ 바닥·태그 처음대로':'↺ Reset mats & tags';rs.onclick=()=>{if(!confirm(ko?'바닥 매트와 태그를 처음 모양으로 되돌릴까요?':'Reset floor mats and tags?'))return;DECOR=JSON.parse(JSON.stringify(decorFromZones(ZONES_HOME)));saveDecor();buildBG()};bar.append(rs)}
+ const rs=document.createElement('button');rs.type='button';rs.textContent=ko?'✨ 예시 매트·태그 넣기':'✨ Sample mats & tags';rs.onclick=()=>{if(!confirm(ko?'지금 바닥 매트와 태그를 예시 모양(잠·공부·주방·욕실·운동)으로 바꿀까요?':'Replace mats and tags with the sample layout?'))return;DECOR=JSON.parse(JSON.stringify(decorFromZones(ZONES_HOME)));saveDecor();buildBG()};bar.append(rs)}
 function renderEdit(){$('editBtn').textContent=edit.on?L().done:L().edit;$('editBtn').classList.toggle('on',edit.on);$('hint').textContent=edit.on?L().hint_edit:L().hint;
  $('editPanel').classList.toggle('show',edit.on);if(!edit.on){edit.paint=null;return}renderPaintBar();const selected=$('selInfo');selected.textContent=edit.sel?L().sel(NAMES[lang][edit.sel.id]):L().sel_none;if(edit.sel)selected.prepend(furnitureThumb(edit.sel.id));
- $('delBtn').textContent=L().remove;$('delBtn').disabled=!edit.sel;$('delBtn').style.opacity=edit.sel?1:.5;$('resetBtn').textContent=L().reset;
+ $('delBtn').textContent=L().remove;$('delBtn').disabled=!edit.sel;$('delBtn').style.opacity=edit.sel?1:.5;$('resetBtn').textContent=L().reset;$('starterBtn').textContent=L().starter;
  const inv=$('inv'),scroll=inv.scrollTop;inv.replaceChildren();for(const id of (LIVE?PLACEABLE.filter(liveOwnsFurniture):PLACEABLE)){const n=items.filter(i=>i.id===id).length,b=document.createElement('button'),label=document.createElement('span');b.type='button';b.className='b furniture-card';if(edit.sel&&edit.sel.id===id)b.setAttribute('aria-current','true');label.textContent='+ '+NAMES[lang][id]+(n?` (${n})`:'');b.append(furnitureThumb(id),label);b.onclick=()=>addItem(id);inv.append(b)}inv.scrollTop=scroll}
 function addItem(id){const it={uid:uidc++,id,x:0,y:0};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(fits(it,x,y)){it.x=x;it.y=y;items.push(it);edit.sel=it;saveLayout();renderEdit();return}flash(L().nospace)}
 $('editBtn').onclick=()=>{if(visiting||(LIVE&&LV.guest)){flash(L().guest_no_edit);return}edit.on=!edit.on;edit.sel=null;renderEdit()};
 $('delBtn').onclick=()=>{if(!edit.sel)return;items=items.filter(i=>i!==edit.sel);edit.sel=null;saveLayout();refreshSlots();renderEdit()};
-$('resetBtn').onclick=()=>{resetLayout();edit.sel=null;saveLayout();refreshSlots();renderEdit()};
+$('resetBtn').onclick=()=>{if(!confirm(lang==='ko'?'방의 가구를 전부 보관함으로 넣을까요?':'Put all furniture away?'))return;items=[];edit.sel=null;saveLayout();refreshSlots();renderEdit()};
+$('starterBtn').onclick=()=>{if(items.length&&!confirm(lang==='ko'?'지금 배치를 기본 가구 세트로 바꿀까요?':'Replace the layout with the starter set?'))return;resetLayout();edit.sel=null;saveLayout();refreshSlots();renderEdit()};
 function drawAvatar(){const a=$('avatar').getContext('2d');a.imageSmoothingEnabled=false;a.clearRect(0,0,40,40);a.drawImage(catFace(me.color,me.outfit,me.acc),0,0)}
 let obPick='blue';
 function openOnboard(){$('onboard').classList.add('show');const pk=$('pick');pk.innerHTML='';
@@ -1296,8 +1298,7 @@ function liveApplyRoom(r,first){
  if((r.wall&&r.wall!==roomWall)||(r.floor&&r.floor!==roomFloor)){roomWall=r.wall||roomWall;roomFloor=r.floor||roomFloor;buildBG();if(tabOn==='shop')renderDecoShop()}
  if(r.decor!==undefined){const sig=JSON.stringify(r.decor);if(sig!==LV.decorSig&&!edit.painting&&!edit.tag){LV.decorSig=sig;DECOR=r.decor&&typeof r.decor==='object'?r.decor:null;buildBG()}}
  if(r.name){roomName=r.name}if(r.meet_date)meetDate=r.meet_date;if(r.bgm&&r.bgm!==bgmId&&BGM.some(b=>b.id===r.bgm))bgmLoad(r.bgm,false);if(r.skin&&SKINS[r.skin]){skin=r.skin;applySkin()}
- if(Array.isArray(r.layout)&&r.layout.length&&!edit.on){const sig=JSON.stringify(r.layout);if(sig!==LV.layoutSig){LV.layoutSig=sig;items=r.layout.filter(a=>FUR[a[0]]).map(([id,x,y])=>({uid:uidc++,id,x,y}));refreshSlots()}}
- else if(first&&(!Array.isArray(r.layout)||!r.layout.length)&&!LV.guest){resetLayout();liveSaveLayout()}
+ if(Array.isArray(r.layout)&&!edit.on){const sig=JSON.stringify(r.layout);if(sig!==LV.layoutSig){LV.layoutSig=sig;items=r.layout.filter(a=>FUR[a[0]]).map(([id,x,y])=>({uid:uidc++,id,x,y}));refreshSlots()}}
  renderHouse();renderDday();if(tabOn==='profile')renderProfile()}
 let layoutT;function liveSaveLayout(){if(LV.guest)return;const n0=items.length;items=items.filter(i=>liveOwnsFurniture(i.id));if(items.length!==n0)refreshSlots();clearTimeout(layoutT);layoutT=setTimeout(()=>{const lay=items.map(i=>[i.id,i.x,i.y]);LV.layoutSig=JSON.stringify(lay);call('updateRoom',[LV.roomId,{layout:lay}]).catch(liveErr)},500)}
 const STARTER_FUR=new Set(['bed','desk','bookshelf','tv','rug','armchair','lamp','plant','xmas','fridge','counter','stove','table','shower','bathtub','treadmill','squat','lat','dumbbell','mat','gym_mirror']);

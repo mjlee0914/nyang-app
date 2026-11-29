@@ -222,7 +222,14 @@ do $$ begin if (select decor->'t'->0->>0 from public.rooms where id = (select v 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 update public.rooms set decor = '{"t":[]}' where id = (select v from t where k='room')::uuid;   -- friend → RLS 0 rows
 reset role;
-do $$ begin if (select decor from public.rooms where id = (select v from t where k='room')::uuid) is not null then raise exception 'FAIL friend edited decor'; end if; end $$;
+do $$ begin if (select decor from public.rooms where id = (select v from t where k='room')::uuid) is not distinct from '{"t":[]}'::jsonb then raise exception 'FAIL friend edited decor'; end if; end $$;
+-- ===== 0016 empty rooms: re-apply the reset and check; a new room starts empty
+update public.rooms set layout = '[]'::jsonb, decor = '{"m":{},"t":[]}'::jsonb, wall = 'wp_peach', floor = 'fl_wood';
+do $$ begin if exists(select 1 from public.rooms where layout <> '[]'::jsonb or decor <> '{"m":{},"t":[]}'::jsonb or wall <> 'wp_peach') then raise exception 'FAIL rooms not reset'; end if; end $$;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f2';
+do $$ declare r public.rooms; begin r := public.create_room('새 방', 'couple'); if r.layout <> '[]'::jsonb or r.decor <> '{"m":{},"t":[]}'::jsonb then raise exception 'FAIL new room not empty'; end if; end $$;
+reset role;
 select 'ALL LIVE TESTS PASSED' as result,
   (select skin from public.rooms limit 1) as skin,
   (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a') as myungji_coins;

@@ -24,5 +24,6 @@ $P -f $H/../migrations/0012_theme_furniture.sql
 $P -f $H/../migrations/0013_theme_costumes.sql
 $P -f $H/../migrations/0014_room_deco.sql
 $P -f $H/../migrations/0015_room_decor_paint.sql
+$P -f $H/../migrations/0016_empty_rooms.sql
 cat $H/rls_test.sql $H/live_test.sql > $D/all.sql
 $P -f $D/all.sql

@@ -173,6 +173,7 @@ supabase/
     0004_xmas_sale_period.sql  Christmas sale period (until 2027-01-07)
     0005_profile_bio_country.sql  one-line intro · country
     0006_room_bgm.sql          room BGM
+    0016_empty_rooms.sql       new rooms start empty + reset existing rooms (⚠️ resets layouts)
     0015_room_decor_paint.sql  paint floor mats tile by tile · free zone tags
     0014_room_deco.sql         8 wallpapers · 9 floors
     0013_theme_costumes.sql    20 theme costumes (fan-made: stop selling before a public launch)
@@ -204,7 +205,7 @@ docs/
 
 1. Create a project at [supabase.com](https://supabase.com) (Data API on, auto-grant for new tables off, auto RLS on)
 2. In the **SQL Editor**, run each once, in order:
-   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql` → `0009_fun.sql` → `0010_diary_deco.sql` → `0011_room_kinds.sql` → `0012_theme_furniture.sql` → `0013_theme_costumes.sql` → `0014_room_deco.sql` → `0015_room_decor_paint.sql`
+   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql` → `0009_fun.sql` → `0010_diary_deco.sql` → `0011_room_kinds.sql` → `0012_theme_furniture.sql` → `0013_theme_costumes.sql` → `0014_room_deco.sql` → `0015_room_decor_paint.sql` → `0016_empty_rooms.sql`
 3. **Authentication → Sign In / Providers → Email**: enable Email and **turn off Confirm email** (v1 uses ID + password, no email verification)
 4. **Authentication → URL Configuration**: Site URL `http://localhost:5173` (add your deployed URL later)
 
@@ -245,7 +246,7 @@ Deploying to Vercel (Root Directory `web`) and the beta checklist are in [`docs/
 bash supabase/tests/run.sh
 ```
 
-Spins up a throwaway Postgres with Supabase stubs + migrations 0001–0015 + seed and checks: outsiders blocked, private notes, coin tampering, double purchases, wearing/placing things you don't own, partner-code reuse, nothing stored when detection is off, daily check-in once a day, 30-minute together cooldown, sale period end, intro length limit → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
+Spins up a throwaway Postgres with Supabase stubs + migrations 0001–0016 + seed and checks: outsiders blocked, private notes, coin tampering, double purchases, wearing/placing things you don't own, partner-code reuse, nothing stored when detection is off, daily check-in once a day, 30-minute together cooldown, sale period end, intro length limit → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
 
 ## 🗺️ Roadmap
 

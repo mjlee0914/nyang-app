@@ -175,6 +175,7 @@ supabase/
     0004_xmas_sale_period.sql  크리스마스 판매 기간 (~2027-01-07)
     0005_profile_bio_country.sql  한 줄 소개 · 나라 선택
     0006_room_bgm.sql          방 BGM
+    0016_empty_rooms.sql       새 방은 빈 방으로 시작 + 기존 방 초기화 (⚠️ 배치 리셋)
     0015_room_decor_paint.sql  바닥 매트 한 칸씩 칠하기 · 구역 태그 자유 편집
     0014_room_deco.sql         벽지 8종 · 바닥재 9종
     0013_theme_costumes.sql    🎭 테마 의상 20벌 (팬메이드 — 공개 오픈 전 판매 중지 필요)
@@ -207,7 +208,7 @@ docs/
 
 1. [supabase.com](https://supabase.com)에서 새 프로젝트 생성 (Data API 켜기, 새 테이블 자동 권한 끄기, 자동 RLS 켜기)
 2. **SQL Editor**에서 순서대로 한 번씩 실행
-   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql` → `0009_fun.sql` → `0010_diary_deco.sql` → `0011_room_kinds.sql` → `0012_theme_furniture.sql` → `0013_theme_costumes.sql` → `0014_room_deco.sql` → `0015_room_decor_paint.sql`
+   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql` → `0009_fun.sql` → `0010_diary_deco.sql` → `0011_room_kinds.sql` → `0012_theme_furniture.sql` → `0013_theme_costumes.sql` → `0014_room_deco.sql` → `0015_room_decor_paint.sql` → `0016_empty_rooms.sql`
 3. **Authentication → Sign In / Providers → Email**: Email 켜고 **Confirm email 끄기** (v1은 아이디+비밀번호 로그인, 메일 인증 없음)
 4. **Authentication → URL Configuration**: Site URL에 `http://localhost:5173` (배포 후 실제 주소 추가)
 
@@ -248,7 +249,7 @@ Vercel(Root Directory `web`)에 올리는 방법과 베타 테스트 체크리�
 bash supabase/tests/run.sh
 ```
 
-임시 Postgres에 Supabase 스텁 + 마이그레이션 0001~0015 + 시드를 올리고 검증해요:
+임시 Postgres에 Supabase 스텁 + 마이그레이션 0001~0016 + 시드를 올리고 검증해요:
 외부인 차단, 비밀글, 코인 위조, 중복 구매, 미보유 옷·모자·스킨·가구, 파트너 코드 재사용, 감지 off 미저장, 출석 1일 1회, 함께 접속 30분 쿨다운, 판매 기간 종료, 소개 길이 제한, 활동 보상 1일 제한 · 연속 출석 보너스 → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
 
 ## 🗺️ 로드맵

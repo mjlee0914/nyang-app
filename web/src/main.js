@@ -112,7 +112,7 @@ async function room(id, popup = false) {
   // who else is drawn in the room: the residents always, friends while they are online
   const others = () => Object.keys(members).filter((u) => u !== me.id && (members[u] === 'resident' || online.has(u))).slice(0, 3).map(look);
   const nameOf = (uid) => prof[uid]?.nickname || '…';
-  const withLikes = (rows) => rows.map((r) => ({ id: r.id, author: r.author_id, name: nameOf(r.author_id), color: prof[r.author_id]?.cat_color, mood: r.mood, body: r.body, created_at: r.created_at, likes: (r.diary_likes || []).map((l) => l.user_id) }));
+  const withLikes = (rows) => rows.map((r) => ({ id: r.id, author: r.author_id, name: nameOf(r.author_id), color: prof[r.author_id]?.cat_color, mood: r.mood, body: r.body, sticker: r.sticker, paper: r.paper, doodle: r.doodle, created_at: r.created_at, likes: (r.diary_likes || []).map((l) => l.user_id) }));
   const withUrls = async (rows) => { const urls = await api.photoUrls(rows.map((r) => r.path)).catch(() => ({})); return rows.filter((r) => urls[r.path]).map((r) => ({ url: urls[r.path], created_at: r.created_at })); };
   const gbOut = (r) => ({ id: r.id, author: r.author_id, name: nameOf(r.author_id), color: prof[r.author_id]?.cat_color, body: r.body, secret: r.secret, sticker: r.sticker, paper: r.paper, doodle: r.doodle, created_at: r.created_at });
 

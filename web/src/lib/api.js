@@ -96,7 +96,8 @@ export const answerQuestion = (room_id, body) => sb.from('answers').insert({ roo
 export const claimGame = () => sb.rpc('claim_game').then(ok);
 export const roomStats = (r) => sb.rpc('room_stats', { r }).then(ok);
 export const markGuestbookRead = (room_id) => sb.from('guestbook_reads').upsert({ room_id, read_at: new Date().toISOString() }).then(ok);
-export const postDiary = (room_id, mood, body) => sb.from('diary').insert({ room_id, mood, body }).then(ok);
+export const postDiary = (room_id, mood, body, deco = {}) => sb.from('diary').insert({ room_id, mood, body,
+  sticker: deco.sticker || null, paper: deco.paper || null, doodle: deco.doodle || null }).then(ok);
 export const likeDiary = (diary_id) => sb.from('diary_likes').insert({ diary_id }).then(ok);
 export async function uploadPhoto(room_id, blob) {
   const path = `${room_id}/${crypto.randomUUID()}.png`;

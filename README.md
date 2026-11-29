@@ -45,7 +45,7 @@
 | 💬 **오늘의 질문** | 매일 같은 질문, 내가 답해야 상대 답이 보임 (🪙+10) |
 | 🎮 **미니게임** | 애인과 실시간 틱택토 · 오목 (오늘 첫 게임 🪙+10) |
 | 🏅 **커플 업적** | 함께한 날·연속 출석·다이어리·질문·돌보기 등 15개 배지 |
-| ✍️ **방명록 꾸미기** | 스티커 · 편지지 색 · 손그림 |
+| ✍️ **방명록 · 다이어리 꾸미기** | 스티커 · 편지지 색 · 손그림 |
 | 📱 **모바일** | 폰에서는 미니룸이 먼저, 탭은 아래 고정 바 |
 | 🖱️ **고양이 커서 · 파비콘** | 꼬리 흔드는 픽셀 커서, 고양이 얼굴 탭 아이콘 |
 | 🌐 **KO / EN** | 한국어·영어 전환 |
@@ -143,6 +143,7 @@ supabase/
     0004_xmas_sale_period.sql  크리스마스 판매 기간 (~2027-01-07)
     0005_profile_bio_country.sql  한 줄 소개 · 나라 선택
     0006_room_bgm.sql          방 BGM
+    0010_diary_deco.sql        다이어리 꾸미기
     0009_fun.sql               방명록 꾸미기 · 고양이 돌보기 · 오늘의 질문 · 게임 보상 · 커플 업적
     0008_welcome_coins.sql     시작 코인 🪙5000 (기존 가입자도 +5000 한 번)
     0007_more_coins.sql        코인 버는 방법 추가 (연속 출석 · 다이어리 · 사진 · 방명록 · 좋아요)
@@ -168,7 +169,7 @@ docs/
 
 1. [supabase.com](https://supabase.com)에서 새 프로젝트 생성 (Data API 켜기, 새 테이블 자동 권한 끄기, 자동 RLS 켜기)
 2. **SQL Editor**에서 순서대로 한 번씩 실행
-   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql` → `0009_fun.sql`
+   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql` → `0009_fun.sql` → `0010_diary_deco.sql`
 3. **Authentication → Sign In / Providers → Email**: Email 켜고 **Confirm email 끄기** (v1은 아이디+비밀번호 로그인, 메일 인증 없음)
 4. **Authentication → URL Configuration**: Site URL에 `http://localhost:5173` (배포 후 실제 주소 추가)
 
@@ -207,7 +208,7 @@ Vercel(Root Directory `web`)에 올리는 방법과 베타 테스트 체크리�
 bash supabase/tests/run.sh
 ```
 
-임시 Postgres에 Supabase 스텁 + 마이그레이션 0001~0009 + 시드를 올리고 검증해요:
+임시 Postgres에 Supabase 스텁 + 마이그레이션 0001~0010 + 시드를 올리고 검증해요:
 외부인 차단, 비밀글, 코인 위조, 중복 구매, 미보유 옷·모자·스킨·가구, 파트너 코드 재사용, 감지 off 미저장, 출석 1일 1회, 함께 접속 30분 쿨다운, 판매 기간 종료, 소개 길이 제한, 활동 보상 1일 제한 · 연속 출석 보너스 → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
 
 ## 🗺️ 로드맵

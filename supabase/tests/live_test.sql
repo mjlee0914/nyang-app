@@ -161,6 +161,13 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
 do $$ begin begin perform public.room_stats((select v from t where k='room')::uuid); raise exception 'FAIL stranger stats';
   exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
 reset role;
+-- ===== 0010 diary decorations
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+insert into public.diary(room_id, mood, body, sticker, paper, doodle) values ((select v from t where k='room')::uuid, '🎄', '꾸민 일기', '🎄', 'lemon', 'data:image/png;base64,AAAA');
+do $$ begin begin insert into public.diary(room_id, body, doodle) values ((select v from t where k='room')::uuid, 'x', '<svg onload=alert(1)>'); raise exception 'FAIL bad diary doodle';
+  exception when check_violation then null; end; end $$;
+reset role;
 select 'ALL LIVE TESTS PASSED' as result,
   (select skin from public.rooms limit 1) as skin,
   (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a') as myungji_coins;

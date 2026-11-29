@@ -266,6 +266,8 @@ input,textarea{cursor:text;animation:none}
     <section class="pg" id="pg-profile"></section>
     <section class="pg" id="pg-diary"><div id="qBox"></div><div class="sec"><span data-i="diary_t"></span><small data-i="diary_s"></small></div>
      <form id="dyForm" class="gbf"><div class="moods" id="dyMoods"></div><textarea id="dyText" maxlength="500" rows="4"></textarea>
+     <div class="gbdeco"><div class="stk" id="dyStk"></div><div class="papers" id="dyPaper"></div><button type="button" class="btnpx" id="dyDrawBtn"></button></div>
+     <div class="doodle" id="dyDoodle"><canvas id="dyCanvas" width="320" height="140"></canvas><div class="dtools" id="dyTools"></div></div>
      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="note" id="dyNote"></span><button class="btnpx" id="dyPost"></button></div></form>
      <div id="dyList" class="dylist"></div></section>
     <section class="pg" id="pg-photo"><div class="sec"><span data-i="photo_t"></span><button class="btnpx" id="snapBtn2" type="button"></button></div><div class="photos" id="photoList"></div></section>
@@ -873,7 +875,7 @@ function dyLoad(k){if(LIVE)return LV.diary.slice();try{const v=JSON.parse(localS
 function dySave(k,a){if(LIVE)return;try{localStorage.setItem('nyang-diary-'+k,JSON.stringify(a))}catch(e){}}
 function renderDiary(){const k=houseKey(),list=dyLoad(k),ro=!!visiting||(LIVE&&LV.guest);$('dyForm').style.display=ro?'none':'';
  const ms=$('dyMoods');ms.innerHTML='';for(const m of MOODS){const b=document.createElement('button');b.type='button';b.textContent=m;b.className=m===dyMood?'on':'';b.onclick=()=>{dyMood=m;renderDiary()};ms.append(b)}
- $('dyText').placeholder=L().dy_ph;$('dyPost').textContent=L().dy_post;$('dyNote').textContent='';
+ DYD.ui();$('dyText').placeholder=L().dy_ph;$('dyPost').textContent=L().dy_post;$('dyNote').textContent='';
  const el=$('dyList');el.innerHTML='';if(ro){const p=document.createElement('p');p.className='note';p.textContent=L().dy_ro;el.append(p)}
  if(!list.length){const p=document.createElement('p');p.className='note';p.textContent=L().diary_empty;el.append(p);return}
  let lastDay='';list.forEach((e,idx)=>e._i=idx);
@@ -882,8 +884,8 @@ function renderDiary(){const k=houseKey(),list=dyLoad(k),ro=!!visiting||(LIVE&&L
   const body=document.createElement('div');const h=document.createElement('div');h.className='h';const nm=document.createElement('b');nm.textContent=(e.mood||'')+' '+(e.byName||(e.by==='me'?L().me:e.by==='eden'?L().partner:L()[e.by]||e.by));h.append(nm,e.time);
   const t=document.createElement('div');t.className='t';t.textContent=e.text||e[lang];
   const lk=document.createElement('button');lk.type='button';lk.className='lk';lk.textContent='♥ '+(e.likes||0);lk.onclick=()=>{if(LIVE){liveLike(e);return}const a=dyLoad(k);a[e._i].likes=(a[e._i].likes||0)+1;dySave(k,a);renderDiary()};
-  body.append(h,t,lk);card.append(cv,body);el.append(card)}}
-$('dyForm').addEventListener('submit',e=>{e.preventDefault();if(LIVE){liveDyPost();return}if(visiting)return;const v=$('dyText').value.trim();if(!v)return;const a=dyLoad('home');a.push({by:'me',mood:dyMood,day:today(),time:hhmm(),text:v,likes:0});dySave('home',a);$('dyText').value='';renderDiary();flash(L().dy_done);burst(me,['📔','💕']);
+  body.append(h,t);card.append(cv,body);decorate(card,body,e);body.append(lk);el.append(card)}}
+$('dyForm').addEventListener('submit',e=>{e.preventDefault();if(LIVE){liveDyPost();return}if(visiting)return;const v=$('dyText').value.trim();if(!v)return;const a=dyLoad('home');a.push(Object.assign({by:'me',mood:dyMood,day:today(),time:hhmm(),text:v,likes:0},DYD.out()));DYD.reset();dySave('home',a);$('dyText').value='';renderDiary();flash(L().dy_done);burst(me,['📔','💕']);
  setTimeout(()=>{const b=dyLoad('home');const last=b[b.length-1];if(last&&last.by==='me'){last.likes=(last.likes||0)+1;dySave('home',b);say(eden,lang==='ko'?'다이어리 봤어 ♥':'Saw your diary ♥');if(tabOn==='diary')renderDiary()}},2500)});
 function renderStats(){const st=$('stats');if(!st)return;st.innerHTML='';const n=gbLoad(houseKey()).length;
  const rows=[['diary','0/24',1],['bgm','1/1',1],['photo','0/72',0],['board','0/8',0],['gb',n+'/'+n,1]];
@@ -1027,19 +1029,27 @@ function renderGame(){const el=$('pg-game');if(!el)return;el.innerHTML='';const 
 // ---- ✍️ guestbook decorations: sticker · paper color · small doodle
 const STICKERS=['🐱','🐾','💕','💌','🎄','⛄','🎁','🌸','⭐','🍰','🌙','🎀'];
 const PAPERS={pink:'#ffe4ef',mint:'#dcf7ea',sky:'#dff0ff',lemon:'#fff6c7',lavender:'#ece3ff'};
-const gbDeco={sticker:null,paper:null,drawn:false,col:'#3b2c35'};
-function gbDecoOut(){const o={sticker:gbDeco.sticker,paper:gbDeco.paper,doodle:null};if(gbDeco.drawn&&$('gbDoodle').classList.contains('show')){const u=$('gbCanvas').toDataURL('image/png');if(u.length<=60000)o.doodle=u}return o}
-function gbDecoReset(){gbDeco.sticker=null;gbDeco.paper=null;gbDeco.drawn=false;const c=$('gbCanvas');c.getContext('2d').clearRect(0,0,c.width,c.height);$('gbDoodle').classList.remove('show');gbDecoUI()}
-function gbDecoUI(){const ko=KO();const sk=$('gbStk');sk.innerHTML='';for(const e of STICKERS){const b=document.createElement('button');b.type='button';b.textContent=e;b.className=gbDeco.sticker===e?'on':'';b.title=ko?'스티커':'Sticker';b.onclick=()=>{gbDeco.sticker=gbDeco.sticker===e?null:e;gbDecoUI()};sk.append(b)}
- const pp=$('gbPaper');pp.innerHTML='';for(const [k,v] of Object.entries(PAPERS)){const b=document.createElement('button');b.type='button';b.style.background=v;b.className=gbDeco.paper===k?'on':'';b.title=ko?'편지지 색':'Paper';b.onclick=()=>{gbDeco.paper=gbDeco.paper===k?null:k;gbDecoUI()};pp.append(b)}
- $('gbDrawBtn').textContent=$('gbDoodle').classList.contains('show')?(ko?'✏️ 그림 닫기':'✏️ Close doodle'):(ko?'✏️ 그림 그리기':'✏️ Doodle');
- const tl=$('gbTools');tl.innerHTML='';for(const col of ['#3b2c35','#ff5a8a','#3a8be0','#2bb673','#ffb400']){const b=document.createElement('button');b.type='button';b.style.background=col;b.className=gbDeco.col===col?'on':'';b.onclick=()=>{gbDeco.col=col;gbDecoUI()};tl.append(b)}
- const cl=document.createElement('button');cl.type='button';cl.className='clr';cl.textContent=ko?'지우기':'Clear';cl.onclick=()=>{const c=$('gbCanvas');c.getContext('2d').clearRect(0,0,c.width,c.height);gbDeco.drawn=false};tl.append(cl)}
-$('gbDrawBtn').onclick=()=>{$('gbDoodle').classList.toggle('show');gbDecoUI()};
-(()=>{const c=$('gbCanvas'),x=c.getContext('2d');let down=false,lx=0,ly=0;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
- c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);[lx,ly]=pos(e);x.fillStyle=gbDeco.col;x.beginPath();x.arc(lx,ly,2,0,7);x.fill();gbDeco.drawn=true});
- c.addEventListener('pointermove',e=>{if(!down)return;const [nx,ny]=pos(e);x.strokeStyle=gbDeco.col;x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny});
- for(const ev of ['pointerup','pointercancel'])c.addEventListener(ev,()=>{down=false})})();
+// one decorator per form: p = 'gb' (guestbook) or 'dy' (diary) → ids <p>Stk, <p>Paper, <p>DrawBtn, <p>Doodle, <p>Canvas, <p>Tools
+function makeDeco(p){const st={sticker:null,paper:null,drawn:false,col:'#3b2c35'};const E=k=>$(p+k);
+ const out=()=>{const o={sticker:st.sticker,paper:st.paper,doodle:null};if(st.drawn&&E('Doodle').classList.contains('show')){const u=E('Canvas').toDataURL('image/png');if(u.length<=60000)o.doodle=u}return o};
+ const clear=()=>{const c=E('Canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);st.drawn=false};
+ const reset=()=>{st.sticker=null;st.paper=null;clear();E('Doodle').classList.remove('show');ui()};
+ const ui=()=>{const ko=KO();const sk=E('Stk');sk.innerHTML='';for(const e of STICKERS){const b=document.createElement('button');b.type='button';b.textContent=e;b.className=st.sticker===e?'on':'';b.title=ko?'스티커':'Sticker';b.onclick=()=>{st.sticker=st.sticker===e?null:e;ui()};sk.append(b)}
+  const pp=E('Paper');pp.innerHTML='';for(const [k,v] of Object.entries(PAPERS)){const b=document.createElement('button');b.type='button';b.style.background=v;b.className=st.paper===k?'on':'';b.title=ko?'편지지 색':'Paper';b.onclick=()=>{st.paper=st.paper===k?null:k;ui()};pp.append(b)}
+  E('DrawBtn').textContent=E('Doodle').classList.contains('show')?(ko?'✏️ 그림 닫기':'✏️ Close doodle'):(ko?'✏️ 그림 그리기':'✏️ Doodle');
+  const tl=E('Tools');tl.innerHTML='';for(const col of ['#3b2c35','#ff5a8a','#3a8be0','#2bb673','#ffb400']){const b=document.createElement('button');b.type='button';b.style.background=col;b.className=st.col===col?'on':'';b.onclick=()=>{st.col=col;ui()};tl.append(b)}
+  const cl=document.createElement('button');cl.type='button';cl.className='clr';cl.textContent=ko?'지우기':'Clear';cl.onclick=clear;tl.append(cl)};
+ E('DrawBtn').onclick=()=>{E('Doodle').classList.toggle('show');ui()};
+ const c=E('Canvas'),x=c.getContext('2d');let down=false,lx=0,ly=0;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.addEventListener('pointerdown',e=>{down=true;c.setPointerCapture(e.pointerId);[lx,ly]=pos(e);x.fillStyle=st.col;x.beginPath();x.arc(lx,ly,2,0,7);x.fill();st.drawn=true});
+ c.addEventListener('pointermove',e=>{if(!down)return;const [nx,ny]=pos(e);x.strokeStyle=st.col;x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny});
+ for(const ev of ['pointerup','pointercancel'])c.addEventListener(ev,()=>{down=false});
+ return{out,reset,ui}}
+const GBD=makeDeco('gb'),DYD=makeDeco('dy');
+const gbDecoOut=GBD.out,gbDecoReset=GBD.reset,gbDecoUI=GBD.ui;
+// paper / sticker / doodle on a rendered card (guestbook or diary)
+function decorate(card,body,e,canSee){if(canSee!==false&&e.doodle&&/^data:image\/png;base64,/.test(e.doodle)){const im=document.createElement('img');im.className='gbdood';im.alt='doodle';im.src=e.doodle;body.append(im)}
+ if(e.paper&&PAPERS[e.paper])card.style.background=PAPERS[e.paper];if(e.sticker&&STICKERS.includes(e.sticker)){card.style.position='relative';const st=document.createElement('span');st.className='gbstk';st.textContent=e.sticker;card.append(st)}}
 
 function copyTxt(v){const ok=()=>flash(lang==='ko'?'복사했어요 📋':'Copied 📋');const legacy=()=>{const t=document.createElement('textarea');t.value=v;document.body.append(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,legacy);else legacy()}
 function liveRoomCodes(){return LIVE?(LV.codes||{}):{partner:'NYANG7',invite:'FRND42'}}
@@ -1183,7 +1193,7 @@ const fmtTime=(iso)=>{const d=new Date(iso);return String(d.getMonth()+1).padSta
 const fmtDay=(iso)=>{const d=new Date(iso);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
 const fmtHM=(iso)=>{const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const gbRow=r=>({id:r.id,by:r.author===LV.me?'me':'x',byName:r.author===LV.me?null:r.name,color:r.author===LV.me?me.color:r.color,text:r.body,secret:r.secret,sticker:r.sticker,paper:r.paper,doodle:r.doodle,time:fmtTime(r.created_at)});
-const dyRow=r=>({id:r.id,by:r.author===LV.me?'me':'x',byName:r.author===LV.me?null:r.name,color:r.color,mood:r.mood,text:r.body,day:fmtDay(r.created_at),time:fmtHM(r.created_at),likes:(r.likes||[]).length,liked:(r.likes||[]).includes(LV.me)});
+const dyRow=r=>({id:r.id,by:r.author===LV.me?'me':'x',byName:r.author===LV.me?null:r.name,color:r.color,mood:r.mood,text:r.body,sticker:r.sticker,paper:r.paper,doodle:r.doodle,day:fmtDay(r.created_at),time:fmtHM(r.created_at),likes:(r.likes||[]).length,liked:(r.likes||[]).includes(LV.me)});
 function liveStatus(c,st){if(!c||!st)return;if(st.manual){if(c.status!==st.manual)setStatus(c,st.manual,true)}else{c.status=null;c.auto=st.auto||'other';applyAuto(c)}}
 function placeAtSlot(c){if(c.slot&&!c.slot.here){c.x=c.slot.x;c.y=c.slot.y;c.path=[];c.mode='pose'}}
 function applyLook(c,x){c.color=x.color||'gray';c.outfit=x.outfit||null;c.acc=x.acc||null;if(x.tz)c.tz=x.tz;c.country=x.country||null;c.fedAt=x.fed_at?Date.parse(x.fed_at):0;c.petAt=x.petted_at?Date.parse(x.petted_at):0;if(c===me){myBio=x.bio||''}for(const k of['ko','en'])T[k][c===me?'me':c.id==='eden'?'partner':c.id]=x.name||'…'}
@@ -1205,7 +1215,7 @@ const liveOwnsFurniture=id=>STARTER_FUR.has(id)||LV.owned.has('furniture:'+id);
 function liveGbPost(){const v=$('gbText').value.trim();if(!v)return;const sec=$('gbSecret').checked;
  call('postGuestbook',[LV.roomId,v,sec,gbDecoOut()]).then(()=>{$('gbText').value='';$('gbSecret').checked=false;gbDecoReset();flash(L().gb_thanks);burst(me,['✍️','💌'])}).catch(liveErr)}
 function liveDyPost(){if(LV.guest)return;const v=$('dyText').value.trim();if(!v)return;
- call('postDiary',[LV.roomId,dyMood,v]).then(()=>{$('dyText').value='';flash(L().dy_done);burst(me,['📔','💕'])}).catch(liveErr)}
+ call('postDiary',[LV.roomId,dyMood,v,DYD.out()]).then(()=>{$('dyText').value='';DYD.reset();flash(L().dy_done);burst(me,['📔','💕'])}).catch(liveErr)}
 function liveLike(e){if(e.liked)return;call('likeDiary',[e.id]).catch(()=>{})}
 function liveSnap(){const c=$('map');burst(me,['📸']);c.toBlob(b=>{if(!b)return;call('uploadPhoto',[LV.roomId,b]).then(()=>flash(L().snapped)).catch(liveErr)},'image/png')}
 function liveSetPhotos(list){PHOTOS.length=0;for(const p of list)PHOTOS.push({src:p.url,t:new Date(p.created_at).toLocaleString(lang==='ko'?'ko-KR':'en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),where:houseName()});if(tabOn==='photo')renderPhotos()}

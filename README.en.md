@@ -44,7 +44,7 @@ A top-down, RPG Maker–style pixel room, wrapped in a diary UI inspired by 2000
 | 💬 **Today's question** | Same question every day; their answer unlocks once you answer (🪙+10) |
 | 🎮 **Mini-games** | Live tic-tac-toe · omok with your partner (first game of the day 🪙+10) |
 | 🏅 **Couple badges** | 15 badges: days together, streaks, diaries, questions, care… |
-| ✍️ **Guestbook decorations** | Stickers · paper colors · doodles |
+| ✍️ **Guestbook · diary decorations** | Stickers · paper colors · doodles |
 | 📱 **Mobile** | On phones the miniroom comes first and tabs sit in a bottom bar |
 | 🖱️ **Cat cursor · favicon** | A pixel cursor that wags its tail, and a cat-face tab icon |
 | 🌐 **KO / EN** | Switch between Korean and English |
@@ -141,6 +141,7 @@ supabase/
     0004_xmas_sale_period.sql  Christmas sale period (until 2027-01-07)
     0005_profile_bio_country.sql  one-line intro · country
     0006_room_bgm.sql          room BGM
+    0010_diary_deco.sql        diary decorations
     0009_fun.sql               guestbook decorations · cat care · today's question · game reward · couple badges
     0008_welcome_coins.sql     start with 🪙5000 (existing users get +5000 once)
     0007_more_coins.sql        more ways to earn coins (streak · diary · photo · guestbook · likes)
@@ -166,7 +167,7 @@ docs/
 
 1. Create a project at [supabase.com](https://supabase.com) (Data API on, auto-grant for new tables off, auto RLS on)
 2. In the **SQL Editor**, run each once, in order:
-   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql` → `0009_fun.sql`
+   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql` → `0009_fun.sql` → `0010_diary_deco.sql`
 3. **Authentication → Sign In / Providers → Email**: enable Email and **turn off Confirm email** (v1 uses ID + password, no email verification)
 4. **Authentication → URL Configuration**: Site URL `http://localhost:5173` (add your deployed URL later)
 
@@ -205,7 +206,7 @@ Deploying to Vercel (Root Directory `web`) and the beta checklist are in [`docs/
 bash supabase/tests/run.sh
 ```
 
-Spins up a throwaway Postgres with Supabase stubs + migrations 0001–0009 + seed and checks: outsiders blocked, private notes, coin tampering, double purchases, wearing/placing things you don't own, partner-code reuse, nothing stored when detection is off, daily check-in once a day, 30-minute together cooldown, sale period end, intro length limit → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
+Spins up a throwaway Postgres with Supabase stubs + migrations 0001–0010 + seed and checks: outsiders blocked, private notes, coin tampering, double purchases, wearing/placing things you don't own, partner-code reuse, nothing stored when detection is off, daily check-in once a day, 30-minute together cooldown, sale period end, intro length limit → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
 
 ## 🗺️ Roadmap
 

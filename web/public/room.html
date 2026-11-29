@@ -653,12 +653,13 @@ function buildBG(){const b=bg.getContext('2d');b.clearRect(0,0,W,H);const T=(k,x
  for(let y=1;y<=19;y++){for(const x of[2,29]){b.fillStyle='#6b4a3a';b.fillRect(x*TS,y*TS,TS,TS);b.fillStyle='#86604b';b.fillRect(x*TS+(x===2?TS-3:0),y*TS,3,TS)}}
  for(let x=2;x<=29;x++){if(x===15||x===16)continue;b.fillStyle='#6b4a3a';b.fillRect(x*TS,19*TS,TS,TS);b.fillStyle='#86604b';b.fillRect(x*TS,19*TS,TS,3)}
  for(const[x,y]of DOORS){b.fillStyle='#c98e5a';b.fillRect(x*TS,y*TS,TS,TS);b.fillStyle='#e2b07e';b.fillRect(x*TS,y*TS,TS,3)}
+ // the one front door: bottom wall, next to the mailbox (wreath version once bought)
+ {const wr=!visiting&&(!LIVE||LV.owned.has('furniture:wreath_door'));T('door',15*TS,20*TS-32);T(wr?'wreath_door':'door',16*TS,20*TS-32)}
  // windows (snowy for the season), frames, christmas wall decor
  for(const x of[5,12,23])T('window_snow',x*TS,1*TS+7);
  T('frame_a',3*TS,1*TS+12);T('frame_b',17*TS,1*TS+12);T('frame_c',27*TS,1*TS+12);T('wreath',19*TS,1*TS+10);
  T('stocking',9*TS+1,1*TS+18);T('stocking',10*TS-1,1*TS+18);
  for(let x=3;x<=28;x++)T('garland',x*TS,1*TS+3);
- if(!LIVE||LV.owned.has('furniture:wreath_door'))T('wreath_door',26*TS,4*TS-32);
  // yard decor
  const trees=[[0,0],[2,-1],[28,-1],[30,0],[0,5],[0,10],[0,15],[30,4],[30,9],[30,14],[1,19],[29,19],[4,20],[24,20],[8,20],[20,20]];
  for(const[x,y]of trees)T('yard_pine',x*TS-4,y*TS+30-55);
@@ -1339,7 +1340,7 @@ function shopTabs(tabs,cur,onPick){const bar=document.createElement('div');bar.c
 function themeShopBox(){const box=document.createElement('div');box.className='shopbox';box.style.marginTop='10px';const h=document.createElement('div');h.className='sec';h.style.fontSize='14px';h.textContent=lang==='ko'?'🛋️ 가구':'🛋️ Furniture';box.append(h,shopTabs(FUR_TABS,furTab,k=>{furTab=k;renderThemeShop()}));const g=document.createElement('div');g.className='wdg';box.append(g);
  for(const [id,price,th] of THEME_SHOP){if(th!==furTab)continue;const b=document.createElement('button');b.type='button';b.className='wd2';const im=rectImg(id);const c=document.createElement('canvas');c.width=48;c.height=48;const x=c.getContext('2d');x.imageSmoothingEnabled=false;if(im){const sc=Math.min(48/im.width,48/im.height);x.drawImage(im,(48-im.width*sc)/2,48-im.height*sc,im.width*sc,im.height*sc)}c.style.cssText='width:48px;height:48px;image-rendering:pixelated;display:block;margin:0 auto 4px';
   const own=LIVE?LV.owned.has('furniture:'+id):ownedTheme.has(id);const wall=id==='wreath_door';const e=document.createElement('em');e.textContent=own?L().wd_owned:'🪙'+price;b.append(c,NAMES[lang][id],e);
-  b.onclick=()=>{if(own){flash(wall?(lang==='ko'?'벽에 걸려 있어요 🚪':'It hangs on the wall 🚪'):(lang==='ko'?'꾸미기 → 가구 추가에서 놓을 수 있어요':'Place it from Decorate → Add furniture'));return}if(LIVE&&LV.guest)return;if(!confirm((lang==='ko'?'🪙'+price+'으로 살까요? ':'Buy for 🪙'+price+'? ')+NAMES[lang][id]))return;
+  b.onclick=()=>{if(own){flash(wall?(lang==='ko'?'현관문에 걸려 있어요 🚪':'It hangs on the front door 🚪'):(lang==='ko'?'꾸미기 → 가구 추가에서 놓을 수 있어요':'Place it from Decorate → Add furniture'));return}if(LIVE&&LV.guest)return;if(!confirm((lang==='ko'?'🪙'+price+'으로 살까요? ':'Buy for 🪙'+price+'? ')+NAMES[lang][id]))return;
    if(LIVE)call('buyItem',['furniture:'+id]).then(bal=>{coins=bal;LV.owned.add('furniture:'+id);renderButtons();renderThemeShop();if(wall)buildBG();flash(L().wd_bought(NAMES[lang][id]))}).catch(liveErr);
    else{if(coins<price){flash(L().no_coins);return}coins-=price;ownedTheme.add(id);renderButtons();renderThemeShop();flash(L().wd_bought(NAMES[lang][id]))}};g.append(b)}return box}
 const ownedTheme=new Set();
@@ -1361,7 +1362,7 @@ function _oldFurnitureShop(){let box=$('furShop');if(!box){box=document.createEl
  for(const [id,price] of [['xmas_tree',200],['fireplace',250],['gift_red',60],['gift_green',60],['gift_blue',60],['snowman',120],['xmas_rug',150],['sleigh',350],['xmas_table',300],['present_pile',150],['gingerbread_house',120],['candy_lamp',120],['reindeer_plush',100],['snow_globe',80],['wreath_door',100]]){
   const b=document.createElement('button');b.type='button';b.className='wd2';const im=rectImg(id);const c=document.createElement('canvas');c.width=48;c.height=48;const x=c.getContext('2d');x.imageSmoothingEnabled=false;if(im){const s=Math.min(48/im.width,48/im.height);x.drawImage(im,(48-im.width*s)/2,48-im.height*s,im.width*s,im.height*s)}
   c.style.cssText='width:48px;height:48px;image-rendering:pixelated;display:block;margin:0 auto 4px';const own=LV.owned.has('furniture:'+id);const e=document.createElement('em');e.textContent=own?L().wd_owned:'🪙'+price;b.append(c,NAMES[lang][id],e);
-  b.onclick=()=>{if(own){flash(id==='wreath_door'?(lang==='ko'?'벽에 걸려 있어요 🚪':'It hangs on the wall 🚪'):(lang==='ko'?'꾸미기 → 가구 추가에서 놓을 수 있어요':'Place it from Decorate → Add furniture'));return}if(LV.guest)return;if(!confirm((lang==='ko'?'🪙'+price+'으로 살까요? ':'Buy for 🪙'+price+'? ')+NAMES[lang][id]))return;
+  b.onclick=()=>{if(own){flash(id==='wreath_door'?(lang==='ko'?'현관문에 걸려 있어요 🚪':'It hangs on the front door 🚪'):(lang==='ko'?'꾸미기 → 가구 추가에서 놓을 수 있어요':'Place it from Decorate → Add furniture'));return}if(LV.guest)return;if(!confirm((lang==='ko'?'🪙'+price+'으로 살까요? ':'Buy for 🪙'+price+'? ')+NAMES[lang][id]))return;
    call('buyItem',['furniture:'+id]).then(bal=>{coins=bal;LV.owned.add('furniture:'+id);renderButtons();liveFurnitureShop();if(id==='wreath_door')buildBG();flash(L().wd_bought(NAMES[lang][id]))}).catch(liveErr)};g.append(b)}}
 if(LIVE){
  document.body.classList.add('live');

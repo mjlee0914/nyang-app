@@ -69,14 +69,19 @@ async function lobby() {
   const list = h('div', { class: 'rooms' });
   if (!rows.length) list.append(h('p', { class: 'muted' }, L().no_rooms));
   for (const r of rows) list.append(h('button', { class: 'room-btn', onclick: () => (location.hash = '#/room/' + r.rooms.id) },
-    h('b', {}, '🏠 ', r.rooms.name), h('small', {}, r.role === 'resident' ? L().resident : L().friend)));
+    h('b', {}, r.rooms.kind === 'friends' ? '🐾 ' : '🏠 ', r.rooms.name), h('small', {}, r.role === 'resident' ? L().resident : L().friend)));
   const name = h('input', { placeholder: L().room_name, maxlength: 24, value: lang === 'ko' ? `${profile.nickname}의 방` : `${profile.nickname}'s room` });
   const code = h('input', { placeholder: L().code, maxlength: 12, class: 'code' });
+  let kind = 'couple';
+  const kindBtn = (k) => h('button', { type: 'button', class: 'kind' + (k === kind ? ' on' : ''), onclick: (e) => { kind = k; kinds.querySelectorAll('.kind').forEach((b) => b.classList.toggle('on', b === e.currentTarget)); } },
+    h('b', {}, L()['kind_' + k]), h('small', {}, L()['kind_' + k + '_s']));
+  const kinds = h('div', { class: 'kinds' }, kindBtn('couple'), kindBtn('friends'));
   screen(topbar([h('span', { class: 'coins' }, '🪙 ', profile.coins), h('button', { onclick: logout }, L().logout)]),
     h('div', { class: 'card' },
       h('div', { class: 'me-row' }, catCanvas(profile.cat_color, 'stand', 'cat big'), h('h2', {}, profile.nickname)),
       h('h3', {}, L().rooms), list,
-      h('form', { class: 'row', onsubmit: async (e) => { e.preventDefault(); try { const r = await api.createRoom(name.value.trim() || 'Our room'); location.hash = '#/room/' + r.id; } catch (x) { toast(errText(x)); } } },
+      h('p', { class: 'muted' }, L().kind_q), kinds,
+      h('form', { class: 'row', onsubmit: async (e) => { e.preventDefault(); try { const r = await api.createRoom(name.value.trim() || 'Our room', kind); location.hash = '#/room/' + r.id; } catch (x) { toast(errText(x)); } } },
         name, h('button', { class: 'primary' }, L().make)),
       h('form', { class: 'row', onsubmit: async (e) => { e.preventDefault(); try { const r = await api.joinWithCode(code.value.trim()); location.hash = '#/room/' + r.id; } catch (x) { toast(errText(x)); } } },
         code, h('button', {}, L().join))));

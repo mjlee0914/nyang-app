@@ -934,7 +934,7 @@ function careCat(c,act){const last=act==='feed'?c.fedAt:c.petAt,gap=act==='feed'
  if(LIVE){if(!uid)return;call('careCat',[uid,act]).then(done).catch(e=>flash(/too soon/.test(e.message)?(KO()?'조금 있다가 다시 해주세요':'Try again a bit later'):e.message))}else done()}
 setInterval(()=>{for(const c of (LIVE?cats.slice(0,3):[me,eden]))if(c&&fullOf(c)<=1&&c.status!=='sleep'&&Math.random()<0.5)c.bubbles.push({text:KO()?'배고파… 🍚':'Hungry… 🍚',until:Date.now()+3000})},150000);
 function careBox(){const box=document.createElement('div');box.className='setbox';const h=document.createElement('h4');h.textContent=KO()?'🐾 고양이 돌보기':'🐾 Cat care';box.append(h);
- const n=document.createElement('p');n.className='note';n.style.margin='0';n.textContent=KO()?'밥은 3시간마다, 쓰다듬기는 30분마다. 애인 고양이를 돌보면 🪙+5 (하루 3번)':'Feed every 3h, pet every 30 min. Caring for your partner\'s cat gives 🪙+5 (3× a day)';box.append(n);
+ const n=document.createElement('p');n.className='note';n.style.margin='0';n.textContent=KO()?(isFriends()?'밥은 3시간마다, 쓰다듬기는 30분마다. 친구 고양이를 돌보면 🪙+5 (하루 3번)':'밥은 3시간마다, 쓰다듬기는 30분마다. 애인 고양이를 돌보면 🪙+5 (하루 3번)'):(isFriends()?'Feed every 3h, pet every 30 min. Caring for a friend\'s cat gives 🪙+5 (3× a day)':'Feed every 3h, pet every 30 min. Caring for your partner\'s cat gives 🪙+5 (3× a day)');box.append(n);
  for(const c of (LIVE?cats.slice(0,3):[me,eden])){if(!c)continue;const row=document.createElement('div');row.className='carerow';
   const nm=document.createElement('b');nm.textContent=nameOf(c);const hearts=document.createElement('span');hearts.className='hearts';const f=fullOf(c);hearts.textContent='❤️'.repeat(f)+'🤍'.repeat(5-f);
   const md=document.createElement('small');md.textContent=f<=1?(KO()?'배고파요 😿':'Hungry 😿'):happyOf(c)?(KO()?'기분 최고 😻':'Very happy 😻'):(KO()?'괜찮아요 😺':'Doing fine 😺');
@@ -970,10 +970,20 @@ const QS=[['오늘 하루 중 제일 웃겼던 순간은?','What made you laugh 
  ['주말에 같이 있다면 뭐 할까?','What would we do if we spent this weekend together?'],['나를 동물로 표현하면?','If I were an animal, what would I be?'],['가장 좋아하는 계절과 이유는?','Favorite season and why?'],
  ['우리에게 필요한 커플템은?','What couple item do we need?'],['오늘 나를 생각났던 순간은?','When did you think of me today?'],['같이 배우고 싶은 것은?','Something you want to learn together?'],
  ['내일 제일 기대되는 일은?','What are you looking forward to tomorrow?'],['우리 집 인테리어 하나만 바꾼다면?','One thing you\'d change in our room?'],['나한테 편지 첫 문장을 쓴다면?','The first line of a letter to me?'],['지금 나한테 보내고 싶은 이모지 3개!','3 emojis you want to send me right now']];
+const QSF=[['요즘 빠져 있는 것 하나!','What are you into lately?'],['인생 맛집 하나 추천해줘','Recommend your all-time favorite restaurant'],['최근에 본 것 중 제일 웃겼던 짤은?','Funniest meme you saw recently?'],['요즘 플레이리스트 1번 곡은?','#1 song on your playlist lately?'],
+ ['이번 주 제일 잘한 일은?','Best thing you did this week?'],['다음에 다 같이 놀러 간다면 어디?','If we all went on a trip, where to?'],['무인도에 가져갈 물건 3개!','3 things you\'d take to a desert island'],['오늘 점심 뭐 먹었어?','What did you have for lunch?'],
+ ['최근에 산 것 중 제일 잘 산 것은?','Best purchase lately?'],['요즘 정주행 중인 드라마나 유튜브는?','A show or channel you\'re binging?'],['나만 아는 꿀팁 하나!','A life hack only you know'],['MBTI랑 진짜 성격 일치해?','Does your MBTI actually match you?'],
+ ['로또 1등 되면 제일 먼저 할 일은?','First thing you\'d do if you won the lottery?'],['초능력 하나 가질 수 있다면?','One superpower you\'d pick?'],['요즘 제일 듣고 싶은 말은?','What do you most want to hear lately?'],['어릴 때 장래희망은?','Childhood dream job?'],
+ ['최애 편의점 조합은?','Favorite convenience-store combo?'],['스트레스 풀 때 뭐 해?','How do you blow off steam?'],['요즘 고민 한 줄만!','One worry lately, in one line'],['올해 꼭 해보고 싶은 것은?','One thing you want to try this year?'],
+ ['오늘 기분을 이모지 3개로!','Today\'s mood in 3 emojis'],['다시 태어나면 뭐로 태어날래?','If reborn, what would you be?'],['주말 최고의 루틴은?','Your ideal weekend routine?'],['최근에 배운 쓸데없는 지식은?','Useless fact you learned recently?'],
+ ['우리 중에 제일 먼저 결혼할 사람은?','Who of us will get married first?'],['요즘 제일 갖고 싶은 것은?','What do you want most right now?'],['평생 한 가지 음식만 먹어야 한다면?','One food for the rest of your life?'],['오늘 하루 점수는 몇 점?','Rate your day out of 10'],
+ ['인생 영화 하나!','Your all-time favorite movie?'],['다 같이 하고 싶은 게임은?','A game you want to play together?']];
+const isFriends=()=>LIVE&&LV.kind==='friends';
+const _applyLang=applyLang;applyLang=function(){_applyLang();if(isFriends()){const el=document.querySelector('[data-i="dday"]');if(el)el.textContent=KO()?'다음에 다 같이 만나는 날까지':'Until we all meet'}};
 const qDay=()=>new Date().toISOString().slice(0,10);
-const qToday=()=>QS[Math.floor(Date.now()/86400000)%QS.length];
+const qToday=()=>{const Q=isFriends()?QSF:QS;return Q[Math.floor(Date.now()/86400000)%Q.length]};
 let ANS=[];
-function qLoad(){if(LIVE){if(LV.guest){ANS=[];renderQ();return}call('loadAnswers',[LV.roomId]).then(a=>{ANS=a||[];renderQ()}).catch(()=>{})}else{try{ANS=JSON.parse(localStorage.getItem('nyang-q-'+qDay())||'[]')}catch(e){ANS=[]}renderQ()}}
+function qLoad(){if(LIVE){if(LV.guest){ANS=[];renderQ();return}renderQ();call('loadAnswers',[LV.roomId]).then(a=>{ANS=a||[];renderQ()}).catch(()=>{})}else{try{ANS=JSON.parse(localStorage.getItem('nyang-q-'+qDay())||'[]')}catch(e){ANS=[]}renderQ()}}
 function renderQ(){const el=$('qBox');if(!el)return;el.innerHTML='';el.className='qbox';const q=qToday();
  const h=document.createElement('div');h.className='qh';h.textContent=(KO()?'💬 오늘의 질문 ':'💬 Today\'s question ')+'· '+qDay().slice(5).replace('-','.');const t=document.createElement('div');t.className='qt';t.textContent=q[KO()?0:1];el.append(h,t);
  const myId=LIVE?LV.me:'me';const mine=ANS.find(a=>a.user_id===myId);
@@ -1061,7 +1071,11 @@ function renderSettings(){const el=$('pg-settings');el.innerHTML='';const ko=lan
  const box=(title)=>{const b=document.createElement('div');b.className='setbox';const h=document.createElement('h4');h.textContent=title;b.append(h);el.append(b);return b};
  const codeLn=(parent,label,val)=>{if(!val)return;const r=document.createElement('div');r.className='codeln';const a=document.createElement('span');a.textContent=label;const c=document.createElement('code');c.textContent=val;const btn=document.createElement('button');btn.type='button';btn.className='btnpx';btn.textContent=ko?'복사':'Copy';btn.onclick=()=>copyTxt(val);r.append(a,c,btn);parent.append(r)};
  const guest=LIVE&&LV.guest;const codes=liveRoomCodes();const p=livePartner();
- if(!guest){const b=box(ko?'💌 우리 방 코드':'💌 Room codes');
+ if(!guest&&isFriends()){const b=box(ko?'🐾 우리 방 코드':'🐾 Room codes');
+  const mem=cats.filter(c=>c===me||(LV.roles&&LV.roles[Object.keys(LV.uidCat).find(u=>LV.uidCat[u]===c)]==='resident'));const n=document.createElement('div');n.textContent=(ko?'🏠 같이 사는 친구들: ':'🏠 Housemates: ')+mem.map(nameOf).join(', ')+' ('+mem.length+'/4)';b.append(n);
+  if(codes.partner&&mem.length<4){const w=document.createElement('div');w.className='waitnote';w.textContent=ko?'멤버 코드를 보내면 같이 사는 친구가 돼요 (최대 4명)':'Send the member code to add housemates (up to 4)';b.append(w);codeLn(b,ko?'멤버 코드':'Member code',codes.partner)}
+  codeLn(b,ko?'놀러오기 코드':'Visitor code',codes.invite);const nt=document.createElement('p');nt.className='note';nt.textContent=ko?'멤버 코드는 같이 사는 친구용(최대 4명), 놀러오기 코드는 구경 오는 친구용이에요.':'Member code = housemates (max 4); visitor code = friends who drop by.';b.append(nt)}
+ else if(!guest){const b=box(ko?'💌 우리 방 코드':'💌 Room codes');
   if(!p){const w=document.createElement('div');w.className='waitnote';w.textContent=ko?'아직 애인이 들어오지 않았어요. 아래 파트너 코드를 보내주세요!':'Your partner hasn\'t joined yet. Send them the partner code below!';b.append(w);codeLn(b,ko?'파트너 코드':'Partner code',codes.partner)}
   else{const n=document.createElement('div');const pt=tzNow(p.tz||'Asia/Seoul');n.textContent=(ko?'💞 함께 사는 중: ':'💞 Living with: ')+nameOf(p)+' · 🕐 '+tzLabel(p.tz,p.country)+' '+pt.str.slice(-5);b.append(n)}
   codeLn(b,ko?'친구 초대 코드':'Friend invite',codes.invite);
@@ -1251,7 +1265,7 @@ if(LIVE){
 }
 addEventListener('message',e=>{if(!LIVE||e.origin!==location.origin||!e.data||!e.data.nyang)return;const d=e.data;
  if(d.type==='result'){const p=pending[d.id];if(!p)return;delete pending[d.id];busy();d.ok?p.res(d.value):p.rej(new Error(d.error));return}
- if(d.type==='init'){LV.roomId=d.roomId;LV.codes=d.codes||{};LV.roles={};for(const o of d.others||[])LV.roles[o.uid]=o.role;LV.me=d.me.uid;LV.guest=!d.resident;document.body.classList.toggle('guest',LV.guest);LV.home=d.homeRoom;LV.friendRooms=d.friendRooms||[];LV.owned=new Set(d.owned||[]);
+ if(d.type==='init'){LV.roomId=d.roomId;LV.kind=(d.room&&d.room.kind)||'couple';document.body.classList.toggle('kind-friends',LV.kind==='friends');LV.codes=d.codes||{};LV.roles={};for(const o of d.others||[])LV.roles[o.uid]=o.role;LV.me=d.me.uid;LV.guest=!d.resident;document.body.classList.toggle('guest',LV.guest);LV.home=d.homeRoom;LV.friendRooms=d.friendRooms||[];LV.owned=new Set(d.owned||[]);
   if(d.lang)lang=d.lang;coins=d.coins??coins;
   buildBG();ownedOut=[...LV.owned].filter(x=>x.startsWith('outfit:')).map(x=>x.slice(7)).concat(LV.owned.has('acc:santa-hat')?['santa-hat']:[]);
   applyLook(me,d.me);setRoster(d.others||[],true);liveApplyRoom(d.room,true);

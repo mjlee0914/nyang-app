@@ -168,6 +168,27 @@ insert into public.diary(room_id, mood, body, sticker, paper, doodle) values ((s
 do $$ begin begin insert into public.diary(room_id, body, doodle) values ((select v from t where k='room')::uuid, 'x', '<svg onload=alert(1)>'); raise exception 'FAIL bad diary doodle';
   exception when check_violation then null; end; end $$;
 reset role;
+-- ===== 0011 room kinds: friends room holds 4 residents, the 5th is refused; unknown kinds refused
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+insert into t values ('friends', (public.create_room('친구들 방', 'friends')).id);
+do $$ declare r public.rooms; begin
+  select * into r from public.rooms where id = (select v from t where k='friends')::uuid;
+  if r.kind <> 'friends' or r.max_residents <> 4 then raise exception 'FAIL friends room %/%', r.kind, r.max_residents; end if;
+  begin perform public.create_room('x', 'club'); raise exception 'FAIL club creatable';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
+reset role;
+insert into t values ('fcode', (select partner_code from public.rooms where id = (select v from t where k='friends')::uuid));
+insert into auth.users(id) values ('00000000-0000-0000-0000-0000000000f1'),('00000000-0000-0000-0000-0000000000f2'),('00000000-0000-0000-0000-0000000000f3'),('00000000-0000-0000-0000-0000000000f4');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f1'; select public.join_with_code((select v from t where k='fcode'));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f2'; select public.join_with_code((select v from t where k='fcode'));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f3'; select public.join_with_code((select v from t where k='fcode'));
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f4';
+do $$ begin begin perform public.join_with_code((select v from t where k='fcode')); raise exception 'FAIL 5th friend resident';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
+reset role;
+do $$ begin if (select count(*) from public.room_members where room_id = (select v from t where k='friends')::uuid and role = 'resident') <> 4 then raise exception 'FAIL friends count'; end if; end $$;
 select 'ALL LIVE TESTS PASSED' as result,
   (select skin from public.rooms limit 1) as skin,
   (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a') as myungji_coins;

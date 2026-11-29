@@ -69,3 +69,9 @@ canvas.cat.big { width: 72px; height: 96px; }
 body.popup { background: #dcdcdc; }
 body.popup #app { max-width: none; margin: 0; padding: 0; }
 .miniroom.popup { height: 100vh; min-height: 0; border-radius: 0; display: block; }
+
+/* room version picker (couple / friends) */
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.kind { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left; padding: 10px 12px; border-radius: 10px; }
+.kind small { opacity: .7; font-size: 12px; }
+.kind.on { outline: 2px solid var(--frame, #2b3a4a); background: var(--soft, #eef6ff); }

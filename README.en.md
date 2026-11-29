@@ -23,9 +23,9 @@ A top-down, RPG Maker–style pixel room, wrapped in a diary UI inspired by 2000
 | | |
 |---|---|
 | 🐱 **Your cat** | Pick one of 10 fur colors for free at sign-up. A chibi cat that walks on two legs, 10 outfits + a Santa hat |
-| 🏠 **Couple room** | One big room split into zones: bed, desk, kitchen, bathroom, home gym. 21 starter furniture pieces free; rearrange and it changes for both of you |
+| 🏠 **Couple · friends rooms** | 💕 Couple room (2) or 🐾 friends room (up to 4). One big room split into zones: bed, desk, kitchen, bathroom, home gym. 21 starter pieces free; rearrange and it changes for everyone |
 | 🔎 **Auto-detect** | The Chrome extension only reports the _category_ of the site you're on (coding · video · social · music · reading). 10 minutes of no input = away |
-| ✋ **What are you up to?** | For things the browser can't see (cooking · eating · shower · workout · sleep…), pick a status — your cat walks to that furniture and plays a pose |
+| 🛋️ **Tap furniture** | Tap a piece of furniture and its actions pop up (cook · eat · shower · workout · sleep…) — your cat walks over and plays a pose |
 | 🛏️ **Sleep together** | If your partner's cat is asleep, curl up right next to it |
 | 🕐 **LDR clock · 🌏 Country** | Each of you picks your country (26 options); both local times sit side by side (e.g. Korea · Sweden) with a 🌙 when it's bedtime |
 | 📝 **One-line intro** | Write your own minihompy intro (up to 40 characters) |
@@ -34,7 +34,7 @@ A top-down, RPG Maker–style pixel room, wrapped in a diary UI inspired by 2000
 | 📔 **Diary · 📷 Photos** | A shared daily log (with ♥) and miniroom snapshots |
 | 🚪 **Visit friends** | Drop by another couple's room with an invite code (look around + sign the guestbook) |
 | 🪙 **Coins** | Start with 🪙5000. Check-in +50 (+100 every 7 days in a row), online together +10 per 30 min, diary +10, room snapshot +5, note in a friend's room +5, diary like +3 — listed in the Shop tab |
-| 🛍️ **Shop** | Fur colors · 6 minihompy skins · outfits · 15 Christmas furniture pieces (🎄 on sale until Jan 7) |
+| 🛍️ **Shop** | Fur colors · 6 skins · outfits (basics · season · theme tabs) · 12 theme furniture pieces (🌹 rose lace · 🥐 cottage bakery · 🌙 midnight study) · 15 Christmas pieces (🎄 until Jan 7) — tabs per theme |
 | 🎵 **BGM** | A Cyworld-style BGM player. Pick from 4 tracks · on/off · volume; the track is saved as the room's BGM so you both hear it |
 | 🖼️ **Big view · New window** | Blow the miniroom up to full screen, or pop the minihompy out into its own 1024×768 window, Cyworld-style |
 | ⚙️ **Settings tab** | Copy the partner code · friend invite code, language, room list · log out |
@@ -58,7 +58,7 @@ Choose one of 10 colors for free when you sign up. Changing it later costs coins
 <img src="docs/media/onboarding.png" width="560" alt="Choosing a cat color">
 
 ### 🎬 A cat that does what you do
-Pick a status or let the extension detect it — your cat walks to the matching furniture and plays a dedicated pose, outfit included.
+Tap furniture or let the extension detect it — your cat walks to the matching furniture and plays a dedicated pose, outfit included.
 
 <img src="docs/media/activities.png" width="660" alt="Cooking, eating, shower, bath, treadmill, workout, dancing, reading">
 
@@ -84,11 +84,41 @@ Enter an invite code to drop by another couple's room and sign their guestbook.
 <img src="docs/media/visit.png" width="420" alt="Invite code"> <img src="docs/media/friend-room.png" width="420" alt="Friend's room">
 
 ### 🛍️ Shop · 🎨 Skins
-Fur colors (🪙300), 6 minihompy skins (🪙200), 10 outfits (2 starter outfits free) plus a Santa hat, and 15 Christmas furniture pieces (sleigh, fireplace, Christmas table…). Christmas items are on sale **until Jan 7, 2027** and stay yours after that. Coins are only ever counted on the server.
+Fur colors (🪙300), 6 minihompy skins (🪙200), outfits in tabs (👕 basics · 🎄 season · 🎭 theme; 2 starter outfits free) plus a Santa hat, and furniture in theme tabs — 🌹 rose lace · 🥐 cottage bakery · 🌙 midnight study (12, always on sale) · 🎄 Christmas (15). Christmas items are on sale **until Jan 7, 2027** and stay yours after that. Coins are only ever counted on the server.
 
 <img src="docs/media/shop.png" width="700" alt="Shop: cat color, skins, wardrobe">
 
 <img src="docs/media/skins.png" width="900" alt="Blossom, Christmas and Night sky skins">
+
+<img src="docs/media/shop-theme.png" width="700" alt="Furniture shop with theme tabs">
+
+### 🛋️ Tap furniture to act
+No separate button panel: tap a piece of furniture and what you can do there pops up right next to it. Stove → 🍳 cook, table → 🍚 eat, bathtub → 🛁 bath, treadmill → 🏃 run, bed → 😴 go to bed (plus 💞 sleep together when your partner is asleep). What you're doing shows as a small "Now: … ✋ Stop" chip above the room.
+
+<img src="docs/media/furniture-tap.png" width="700" alt="Tapping the stove shows a Cooking button">
+
+### 🌳 Nyang Park
+From the Visit tab you can walk into a park where everyone's cats hang out. Tap a bench, grill, mat or beanbag and its buttons pop up — 🪑 sit · 🔥 grill · 💃 dance · 🎬 watch a movie · ☕ coffee · 🧋 drink · 🍡 snack · 🛋️ lie down · 🧘 yoga · 🐕 down dog · 🧺 picnic. There's park chat, lamps light up at night and it snows in winter. Nothing is stored; it runs on live presence.
+
+<img src="docs/media/park.png" width="900" alt="Nyang Park with a fountain plaza, cinema, stage, BBQ, café street, yoga lawn and beanbags">
+
+### 💕 Couple room · 🐾 Friends room
+Pick one when you create a room: couple (2) or friends (up to 4). Friends rooms get lighter daily questions, a member code instead of a partner code, and friend-flavored texts.
+
+### 💬 Today's question · 🎮 Mini-games
+One shared question a day — your partner's answer unlocks once you answer (🪙+10). The Games tab has live tic-tac-toe and omok (first game of the day 🪙+10).
+
+<img src="docs/media/question.png" width="520" alt="Today's question"> <img src="docs/media/game.png" width="380" alt="Omok">
+
+### 🐾 Cat care · 🏅 Couple badges
+Feed every 3 hours, pet every 30 minutes; hungry cats say so. The Profile tab collects 15 badges (days together, streaks, diaries, questions…).
+
+<img src="docs/media/care.png" width="520" alt="Cat care hearts"><br><img src="docs/media/badges.png" width="620" alt="Couple badges">
+
+### ✍️ Diary · guestbook decorations · 🌦️ Two-city weather
+12 stickers · 5 paper colors · doodles. Both cities' current weather sits next to the clocks.
+
+<img src="docs/media/diary-deco.png" width="520" alt="Decorated diary entry"> <img src="docs/media/clock.png" width="300" alt="Korea and Sweden time and weather">
 
 ### 🖼️ Big view · ↗ New window
 After logging in, your room opens straight into the full-screen minihompy. **⤢ Big view** blows the miniroom up to fill the screen (true fullscreen when allowed); **↗ New window** opens the minihompy in its own small popup window (1024×768), just like Cyworld. Both stay live.
@@ -202,6 +232,8 @@ Deploying to Vercel (Root Directory `web`) and the beta checklist are in [`docs/
 - Anything involving coins (fur color, purchases, equipping, skins) and joining rooms goes through server RPCs only, so it can't be faked from the client.
 - A server trigger checks furniture layouts: beyond the starter set, only furniture a resident owns can be placed. Seasonal items can't be bought after their sale period.
 - Private guestbook notes are visible only to residents and the author; friends can't write diary entries or redecorate.
+- Today's question: RLS hides your partner's answer until you've answered. Doodles are stored as PNG data only.
+- The park stores nothing (Presence · Broadcast). Chat is rate-limited and can be hidden; block/report comes before a public launch.
 
 ## 🧪 Tests
 
@@ -221,6 +253,9 @@ Spins up a throwaway Postgres with Supabase stubs + migrations 0001–0012 + see
 - [x] Coins (daily · together), extension ↔ web auto session hand-off
 - [x] One-line intro · country picker · big view / new window
 - [x] BGM player · Settings tab · full-screen minihompy after login
+- [x] Visitor bell · two-city weather · cat care · today's question · mini-games · couple badges · guestbook/diary decorations · mobile · nickname change
+- [x] 🌳 Nyang Park, couple/friends rooms, tap-furniture actions, theme shop tabs
+- [ ] Park block/report
 - [ ] Deploy (Vercel) → beta with Eden and friends
 - [ ] 🎄 Christmas launch on 12/25
 - [ ] After launch: email/Google login, modularize the miniroom code, furniture expansion · Seollal · Valentine's packs

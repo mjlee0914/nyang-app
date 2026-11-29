@@ -151,6 +151,8 @@ body.guest .bgmsel,body.guest #nextBtn{display:none}
 #fpop{position:absolute;transform:translate(-50%,calc(-100% - 4px));display:none;gap:4px;z-index:6;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}#fpop.show{display:flex}#fpop button{font:inherit;font-size:14px;white-space:nowrap;background:#fff;border:2px solid #5a3f3a;border-radius:999px;padding:5px 10px;cursor:pointer;color:#3b2c35;animation:fpin .15s ease-out}#fpop button:hover{background:#fff2f7;border-color:#ff5a8a}@keyframes fpin{from{transform:scale(.7);opacity:0}}
 .nowchip{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#fff7fb;border:1px solid #f2c6d6;border-radius:999px;padding:3px 4px 3px 10px}.nowchip button{font:inherit;font-size:12px;border:1px solid #e3b6c6;background:#fff;border-radius:999px;padding:2px 8px;cursor:pointer}
 .autoctrl{grid-template-columns:1fr!important;margin-top:8px}.autoctrl .g2{grid-template-columns:repeat(4,1fr)}
+.head{flex-wrap:wrap;align-items:center;justify-content:flex-start}.head .bgmw{margin:0 0 0 14px;border:0;padding:0;flex-direction:row;align-items:center;gap:6px;flex:0 1 470px;min-width:0}.head .bgmh{flex:none;gap:4px;align-items:center}.head .player{flex:1;min-width:110px;padding:3px 6px}.head .vol{width:64px;flex:none;margin:0}.head .bgmsel{width:130px;flex:none}.head .url{flex:none;margin-left:auto}
+@media (max-width:760px){.head .bgmw{flex:1 1 100%;margin:4px 0 0}.head .player{min-width:70px}.head .vol{width:48px}.head .bgmsel{width:0;flex:1;min-width:0}.head .bgmw{max-width:100%}}
 .waitnote{background:#fff7e0;border:1px solid #f2d38b;border-radius:4px;padding:6px 8px;font-size:14px}
 body.live .top{display:none}
 .mrt{color:var(--accent);font-weight:400;font-size:15px;border:2px solid #b9bcc4;border-bottom:0;border-radius:8px 8px 0 0;padding:5px 18px 3px;background:#fff;margin-bottom:-2px}
@@ -236,7 +238,10 @@ input,textarea{cursor:text;animation:none}
  <div class="book">
   <div class="inner">
    <div class="counter"><span>TODAY <b>3</b></span><span>|</span><span>TOTAL <b>128</b></span></div>
-   <div class="head"><span class="tline"><span class="title" id="roomTitle"></span><button class="rn" id="rnBtn" type="button" aria-label="rename">✏️</button><form id="rnForm" class="rnf"><input id="rnIn" maxlength="24" autocomplete="off"><button class="btnpx" id="rnOk"></button></form></span><span class="url">http://nyang.zip/myungji-eden</span></div>
+   <div class="head"><span class="tline"><span class="title" id="roomTitle"></span><button class="rn" id="rnBtn" type="button" aria-label="rename">✏️</button><form id="rnForm" class="rnf"><input id="rnIn" maxlength="24" autocomplete="off"><button class="btnpx" id="rnOk"></button></form></span><div class="bgmw"><div class="bgmh"><span>🎵 BGM</span><b id="bgmN">1/4</b></div>
+     <div class="player off" id="player"><button id="playBtn" type="button" aria-label="play">▶</button><div class="mq"><span id="bgmT"></span></div><button id="nextBtn" type="button" aria-label="next">▶▶</button></div>
+     <div class="vol" id="vol"></div>
+     <select class="bgmsel" id="bgmSel"></select></div><span class="url">http://nyang.zip/myungji-eden</span></div>
    <aside class="page pageL">
     <div class="mood"><span>TODAY IS..</span><b id="mood">♥ 설렘</b></div>
     <div class="portrait"><canvas id="avatar" width="40" height="40"></canvas></div>
@@ -245,10 +250,6 @@ input,textarea{cursor:text;animation:none}
     <label class="ctry"><span id="ctryL"></span><select id="ctry"></select></label>
     <div class="dday"><span data-i="dday"></span><b id="ddayN">D-27</b><small id="ddayDate"></small><button class="ddb" id="ddayBtn" type="button"></button><input type="date" id="ddayIn" class="ddin"></div>
     <div class="pstat" id="pstat"></div><div class="wx" id="wx" style="display:none"></div>
-    <div class="bgmw"><div class="bgmh"><span>🎵 BGM</span><b id="bgmN">1/4</b></div>
-     <div class="player off" id="player"><button id="playBtn" type="button" aria-label="play">▶</button><div class="mq"><span id="bgmT"></span></div><button id="nextBtn" type="button" aria-label="next">▶▶</button></div>
-     <div class="vol" id="vol"></div>
-     <select class="bgmsel" id="bgmSel"></select></div>
    </aside>
    <main class="page pageR">
     <section class="pg on" id="pg-home">

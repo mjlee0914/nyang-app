@@ -65,6 +65,49 @@ do $$ begin if (select count(*) from public.catalog where available_until = '202
 update public.catalog set available_until = now() - interval '1 day' where id = 'furniture:gift_blue';
 set role authenticated;
 do $$ begin begin perform public.buy_item('furniture:gift_blue'); raise exception 'FAIL bought after sale end'; exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
+-- ===== 0007 more coins
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+do $$ declare c0 int; c1 int; c2 int; r uuid := (select v from t where k='room')::uuid; begin
+  c0 := (select coins from public.profiles where id = auth.uid());
+  insert into public.diary(room_id, mood, body) values (r, '🥰', 'one');   -- maybe already rewarded in rls tests today
+  insert into public.diary(room_id, mood, body) values (r, '🥰', 'two');
+  c1 := (select coins from public.profiles where id = auth.uid());
+  if (select count(*) from public.coin_ledger where user_id = auth.uid() and reason = 'diary') <> 1 then raise exception 'FAIL diary reward once a day'; end if;
+  insert into public.photos(room_id, path) values (r, r || '/a.png');
+  insert into public.photos(room_id, path) values (r, r || '/b.png');
+  c2 := (select coins from public.profiles where id = auth.uid());
+  if c2 - c1 <> 5 then raise exception 'FAIL photo reward +5 once (% → %)', c1, c2; end if;
+  -- own room guestbook: no visit reward
+  insert into public.guestbook(room_id, body) values (r, '우리 방');
+  if exists(select 1 from public.coin_ledger where user_id = auth.uid() and reason like 'visit:%') then raise exception 'FAIL visit reward in own room'; end if;
+end $$;
+-- friend: guestbook in our room → +5 once per room per day
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+do $$ declare r uuid := (select v from t where k='room')::uuid; begin
+  insert into public.guestbook(room_id, body) values (r, '또 왔어');
+  if (select count(*) from public.coin_ledger where user_id = auth.uid() and reason = 'visit:' || r) <> 1 then raise exception 'FAIL visit reward once per room per day'; end if;
+end $$;
+-- partner likes my diary → I get +3; liking your own gives nothing
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+insert into public.diary_likes(diary_id) select id from public.diary where author_id = '00000000-0000-0000-0000-00000000000a' and body = 'two';
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into public.diary_likes(diary_id) select id from public.diary where author_id = auth.uid() and body = 'one';
+do $$ begin if (select count(*) from public.coin_ledger where user_id = auth.uid() and reason = 'liked') <> 1 then raise exception 'FAIL like reward'; end if; end $$;
+-- client can't call the payout helper
+do $$ begin begin perform public.grant_coins(auth.uid(), 9999, 'hack'); raise exception 'FAIL grant_coins callable';
+  exception when insufficient_privilege then null; end; end $$;
+-- streak: 6 previous days checked in → today is day 7 → +50 +100
+reset role;
+insert into public.coin_ledger(user_id, delta, reason, created_at)
+  select '00000000-0000-0000-0000-00000000000b', 50, 'daily', now() - (i || ' days')::interval from generate_series(1, 6) i;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+do $$ declare c0 int; c1 int; begin
+  c0 := (select coins from public.profiles where id = auth.uid());
+  c1 := public.claim_daily();
+  if c1 - c0 <> 150 then raise exception 'FAIL 7-day streak bonus (% → %)', c0, c1; end if;
+  if public.daily_streak() <> 7 then raise exception 'FAIL streak count %', public.daily_streak(); end if;
+end $$;
 reset role;
 select 'ALL LIVE TESTS PASSED' as result,
   (select skin from public.rooms limit 1) as skin,

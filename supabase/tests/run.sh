@@ -15,5 +15,6 @@ $P -f $H/../migrations/0003_christmas2.sql
 $P -f $H/../migrations/0004_xmas_sale_period.sql
 $P -f $H/../migrations/0005_profile_bio_country.sql
 $P -f $H/../migrations/0006_room_bgm.sql
+$P -f $H/../migrations/0007_more_coins.sql
 cat $H/rls_test.sql $H/live_test.sql > $D/all.sql
 $P -f $D/all.sql

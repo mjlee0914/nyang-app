@@ -48,7 +48,9 @@ export const equipOutfit = (item /* 'outfit:<id>' | null */) => sb.rpc('equip_ou
 export const equipAcc = (item /* 'acc:santa-hat' | null */) => sb.rpc('equip_acc', { item }).then(ok);
 export const myInventory = async () => (await inventory()).map((r) => r.item_id);
 // coins
-export const claimDaily = () => sb.rpc('claim_daily').then(ok);                 // +50 once a day (null if already)
+export const claimDaily = () => sb.rpc('claim_daily').then(ok);
+export const dailyStreak = () => sb.rpc('daily_streak').then(ok);                // days in a row (every 7th day +100)
+export const myCoins = async () => (await getProfile()).coins;                 // +50 once a day (null if already)
 export const heartbeat = () => sb.rpc('heartbeat').then(ok);                    // call every minute while a room is open
 export const claimTogether = (r) => sb.rpc('claim_together', { r }).then(ok);   // +10 per 30 min online together
 

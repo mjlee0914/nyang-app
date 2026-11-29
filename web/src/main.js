@@ -121,6 +121,7 @@ async function room(id, popup = false) {
   document.body.classList.add('popup');
   document.title = data.room.name + ' · ' + L().brand;
   app.replaceChildren(frame);
+  let lastAct = null;   // last coin-earning action, to label the reward toast
   const setCoins = (c, msg) => { if (c == null) return; profile.coins = c; const el = document.getElementById('coinsTop'); if (el) el.textContent = '🪙 ' + c; send({ type: 'coins', coins: c, toast: msg }); };
 
   // iframe → app
@@ -143,9 +144,10 @@ async function room(id, popup = false) {
       else if (d.type === 'popup') { const w = open(location.origin + location.pathname + '#/room/' + id + '/popup', 'nyang-' + id, 'width=1180,height=840,menubar=no,toolbar=no,location=no,status=no,resizable=yes'); if (!w) toast(L().popup_blocked); else w.focus(); }
       else if (d.type === 'call') {
         const fn = CALLS[d.fn];
-        try { if (!fn) throw new Error('not allowed'); const value = await fn(...(d.args || []));
+        try { if (!fn) throw new Error('not allowed'); if (L().why[d.fn]) lastAct = { fn: d.fn, t: Date.now() }; const value = await fn(...(d.args || []));
           if (['buyItem', 'pickColor'].includes(d.fn) && typeof value === 'number') profile.coins = value, setCoins(value);
           if (d.fn === 'equipOutfit') profile.outfit_id = d.args[0];
+          if (L().why[d.fn]) api.myCoins().then((c) => { if (c > profile.coins) setCoins(c, L().earned(c - profile.coins, L().why[d.fn])); }).catch(() => {});
           if (d.fn === 'updateProfile') { Object.assign(profile, d.args[0]); Object.assign(prof[me.id] || {}, d.args[0]); }
           send({ type: 'result', id: d.id, ok: true, value });
         } catch (x) { send({ type: 'result', id: d.id, ok: false, error: errText(x) }); }
@@ -160,7 +162,8 @@ async function room(id, popup = false) {
     onChat: (m) => { if (m.user_id !== me.id) send({ type: 'chat', uid: m.user_id, text: m.body }); },
     onStatus: (s) => { const old = stat[s.user_id]; stat[s.user_id] = s;
       if (!old || old.manual !== s.manual || old.auto !== s.auto) send({ type: 'status', uid: s.user_id, manual: s.manual, auto: s.auto }); },
-    onProfile: (p) => { prof[p.id] = { ...prof[p.id], ...p }; send({ type: 'profile', ...look(p.id) }); },
+    onProfile: (p) => { prof[p.id] = { ...prof[p.id], ...p }; send({ type: 'profile', ...look(p.id) });
+      if (p.id === me.id && typeof p.coins === 'number' && p.coins !== profile.coins) { const d = p.coins - profile.coins; const why = lastAct && Date.now() - lastAct.t < 8000 ? L().why[lastAct.fn] : d === 3 ? L().why.liked : null; setCoins(p.coins, d > 0 && why ? L().earned(d, why) : undefined); } },
     onMove: (p) => { if (p.user !== me.id) send({ type: 'move', uid: p.user, x: p.x, y: p.y }); },
     onEmote: (p) => { if (p.user !== me.id) send({ type: 'emote', uid: p.user, k: p.k }); },
     onRoom: (r) => { data.room = r; send({ type: 'room', room: r }); },
@@ -176,7 +179,12 @@ async function room(id, popup = false) {
   });
 
   // coins: daily check-in now, heartbeat every minute, together bonus every 5 minutes
-  api.claimDaily().then((c) => c != null && setCoins(c, L().daily)).catch(() => {});
+  const coins0 = profile.coins;
+  api.claimDaily().then(async (c) => {
+    if (c == null) return;
+    const gained = c - coins0; const n = await api.dailyStreak().catch(() => 0);
+    setCoins(c, gained >= 150 ? L().streak_bonus(n) : L().daily + (n > 1 ? ' ' + L().streak(n) : ''));
+  }).catch(() => {});
   const hb = setInterval(() => api.heartbeat().catch(() => {}), 60000); api.heartbeat().catch(() => {});
   const tg = iAmResident && setInterval(() => api.claimTogether(id).then((c) => c != null && setCoins(c, L().together_bonus)).catch(() => {}), 300000);
   // web-only idle detection (extension does this better): no input for 10 min → idle

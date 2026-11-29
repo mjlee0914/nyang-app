@@ -1,0 +1,380 @@
+[
+  {
+    "key": "bench",
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 24,
+    "footW": 3,
+    "footH": 1
+  },
+  {
+    "key": "bench_front",
+    "x": 48,
+    "y": 0,
+    "w": 48,
+    "h": 24,
+    "footW": 3,
+    "footH": 1
+  },
+  {
+    "key": "bbq_table",
+    "x": 96,
+    "y": 0,
+    "w": 48,
+    "h": 37,
+    "footW": 3,
+    "footH": 2
+  },
+  {
+    "key": "bbq_table_front",
+    "x": 144,
+    "y": 0,
+    "w": 48,
+    "h": 37,
+    "footW": 3,
+    "footH": 2
+  },
+  {
+    "key": "movie_seat",
+    "x": 192,
+    "y": 0,
+    "w": 32,
+    "h": 24,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "movie_seat_front",
+    "x": 224,
+    "y": 0,
+    "w": 32,
+    "h": 24,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "cafe_table",
+    "x": 0,
+    "y": 37,
+    "w": 16,
+    "h": 23,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "cafe_table_front",
+    "x": 16,
+    "y": 37,
+    "w": 16,
+    "h": 23,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "beanbag_pink",
+    "x": 32,
+    "y": 37,
+    "w": 32,
+    "h": 32,
+    "footW": 2,
+    "footH": 2
+  },
+  {
+    "key": "beanbag_pink_front",
+    "x": 64,
+    "y": 37,
+    "w": 32,
+    "h": 32,
+    "footW": 2,
+    "footH": 2
+  },
+  {
+    "key": "beanbag_mint",
+    "x": 96,
+    "y": 37,
+    "w": 32,
+    "h": 32,
+    "footW": 2,
+    "footH": 2
+  },
+  {
+    "key": "beanbag_mint_front",
+    "x": 128,
+    "y": 37,
+    "w": 32,
+    "h": 32,
+    "footW": 2,
+    "footH": 2
+  },
+  {
+    "key": "beanbag_yellow",
+    "x": 160,
+    "y": 37,
+    "w": 32,
+    "h": 32,
+    "footW": 2,
+    "footH": 2
+  },
+  {
+    "key": "beanbag_yellow_front",
+    "x": 192,
+    "y": 37,
+    "w": 32,
+    "h": 32,
+    "footW": 2,
+    "footH": 2
+  },
+  {
+    "key": "picnic_mat",
+    "x": 0,
+    "y": 69,
+    "w": 48,
+    "h": 32,
+    "footW": 3,
+    "footH": 2
+  },
+  {
+    "key": "bbq_grill_0",
+    "x": 48,
+    "y": 69,
+    "w": 32,
+    "h": 32,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "speaker_0",
+    "x": 80,
+    "y": 69,
+    "w": 16,
+    "h": 41,
+    "footW": 1,
+    "footH": 2
+  },
+  {
+    "key": "bbq_grill_1",
+    "x": 96,
+    "y": 69,
+    "w": 32,
+    "h": 32,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "speaker_1",
+    "x": 128,
+    "y": 69,
+    "w": 16,
+    "h": 41,
+    "footW": 1,
+    "footH": 2
+  },
+  {
+    "key": "stage",
+    "x": 144,
+    "y": 69,
+    "w": 80,
+    "h": 48,
+    "footW": 5,
+    "footH": 3
+  },
+  {
+    "key": "screen",
+    "x": 0,
+    "y": 117,
+    "w": 96,
+    "h": 48,
+    "footW": 6,
+    "footH": 1
+  },
+  {
+    "key": "popcorn_cart",
+    "x": 96,
+    "y": 117,
+    "w": 32,
+    "h": 37,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "coffee_cart",
+    "x": 128,
+    "y": 117,
+    "w": 48,
+    "h": 37,
+    "footW": 3,
+    "footH": 1
+  },
+  {
+    "key": "drink_stand",
+    "x": 176,
+    "y": 117,
+    "w": 32,
+    "h": 37,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "snack_stand",
+    "x": 208,
+    "y": 117,
+    "w": 32,
+    "h": 37,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "vending",
+    "x": 240,
+    "y": 117,
+    "w": 16,
+    "h": 27,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "yoga_mat_purple",
+    "x": 0,
+    "y": 165,
+    "w": 32,
+    "h": 16,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "yoga_mat_blue",
+    "x": 32,
+    "y": 165,
+    "w": 32,
+    "h": 16,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "tree_big",
+    "x": 64,
+    "y": 165,
+    "w": 48,
+    "h": 64,
+    "footW": 3,
+    "footH": 3
+  },
+  {
+    "key": "tree_small",
+    "x": 112,
+    "y": 165,
+    "w": 32,
+    "h": 40,
+    "footW": 2,
+    "footH": 2
+  },
+  {
+    "key": "bush",
+    "x": 144,
+    "y": 165,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "bush_flowers",
+    "x": 160,
+    "y": 165,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "flower_bed",
+    "x": 176,
+    "y": 165,
+    "w": 32,
+    "h": 16,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "fountain_0",
+    "x": 208,
+    "y": 165,
+    "w": 48,
+    "h": 48,
+    "footW": 3,
+    "footH": 3
+  },
+  {
+    "key": "fountain_1",
+    "x": 0,
+    "y": 229,
+    "w": 48,
+    "h": 48,
+    "footW": 3,
+    "footH": 3
+  },
+  {
+    "key": "lamp_post",
+    "x": 48,
+    "y": 229,
+    "w": 16,
+    "h": 36,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "lamp_post_on",
+    "x": 64,
+    "y": 229,
+    "w": 16,
+    "h": 36,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "sign_park",
+    "x": 80,
+    "y": 229,
+    "w": 32,
+    "h": 26,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "sign_blank",
+    "x": 112,
+    "y": 229,
+    "w": 32,
+    "h": 26,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "trash_bin",
+    "x": 144,
+    "y": 229,
+    "w": 16,
+    "h": 20,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "bicycle",
+    "x": 160,
+    "y": 229,
+    "w": 32,
+    "h": 22,
+    "footW": 2,
+    "footH": 1
+  },
+  {
+    "key": "pine_snow",
+    "x": 192,
+    "y": 229,
+    "w": 32,
+    "h": 55,
+    "footW": 2,
+    "footH": 3
+  }
+]

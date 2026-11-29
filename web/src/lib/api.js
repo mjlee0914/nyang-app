@@ -114,6 +114,20 @@ export const loadDiary = (roomId) => sb.from('diary').select('*, diary_likes(use
 export const loadPhotos = (roomId) => sb.from('photos').select('*').eq('room_id', roomId).order('created_at', { ascending: false }).limit(60).then(ok);
 export const loadProfiles = (ids) => sb.from('profiles').select('id, nickname, cat_color, outfit_id, acc_id, lang, timezone, country, bio, fed_at, petted_at').in('id', ids).then(ok);
 
+// ---------------------------------------------------------------- 🌳 park: one shared presence + broadcast channel for everyone (nothing stored)
+export function parkChannel(selfId, h) {
+  const ch = sb.channel('park:main', { config: { presence: { key: selfId }, broadcast: { self: false } } });
+  let ready = false, pending = null;
+  ch.on('presence', { event: 'sync' }, () => { const st = ch.presenceState(); h.onSync?.(Object.values(st).map((a) => a[a.length - 1]).filter((p) => p && p.id)); })
+    .on('broadcast', { event: 'chat' }, ({ payload }) => h.onChat?.(payload))
+    .subscribe(async (s) => { if (s === 'SUBSCRIBED') { ready = true; if (pending) await ch.track(pending); } });
+  return {
+    track: (st) => { pending = st; if (ready) ch.track(st); },
+    chat: (text) => ch.send({ type: 'broadcast', event: 'chat', payload: { id: selfId, text } }),
+    close: () => sb.removeChannel(ch),
+  };
+}
+
 // ---------------------------------------------------------------- realtime
 // h = { onChat, onGuestbook, onStatus, onRoom, onDiary, onMove, onEmote, onPresence }
 export function subscribeRoom(roomId, memberIds, h) {

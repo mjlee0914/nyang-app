@@ -1,0 +1,479 @@
+[
+  {
+    "key": "grass",
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "grass_flowers",
+    "x": 16,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "grass_clover",
+    "x": 32,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path",
+    "x": 48,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_n",
+    "x": 64,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_ne",
+    "x": 80,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_e",
+    "x": 96,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_se",
+    "x": 112,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_s",
+    "x": 128,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_sw",
+    "x": 144,
+    "y": 0,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_w",
+    "x": 0,
+    "y": 16,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_nw",
+    "x": 16,
+    "y": 16,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_inner_ne",
+    "x": 32,
+    "y": 16,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_inner_se",
+    "x": 48,
+    "y": 16,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_inner_sw",
+    "x": 64,
+    "y": 16,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "path_inner_nw",
+    "x": 80,
+    "y": 16,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "plaza",
+    "x": 96,
+    "y": 16,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "plaza_n",
+    "x": 112,
+    "y": 16,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "plaza_ne",
+    "x": 128,
+    "y": 16,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "plaza_e",
+    "x": 144,
+    "y": 16,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "plaza_se",
+    "x": 0,
+    "y": 32,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "plaza_s",
+    "x": 16,
+    "y": 32,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "plaza_sw",
+    "x": 32,
+    "y": 32,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "plaza_w",
+    "x": 48,
+    "y": 32,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "plaza_nw",
+    "x": 64,
+    "y": 32,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "deck",
+    "x": 80,
+    "y": 32,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "deck_n",
+    "x": 96,
+    "y": 32,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "deck_ne",
+    "x": 112,
+    "y": 32,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "deck_e",
+    "x": 128,
+    "y": 32,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "deck_se",
+    "x": 144,
+    "y": 32,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "deck_s",
+    "x": 0,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "deck_sw",
+    "x": 16,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "deck_w",
+    "x": 32,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "deck_nw",
+    "x": 48,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "water_0",
+    "x": 64,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "water_n",
+    "x": 80,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "water_ne",
+    "x": 96,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "water_e",
+    "x": 112,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "water_se",
+    "x": 128,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "water_s",
+    "x": 144,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "water_sw",
+    "x": 0,
+    "y": 64,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "water_w",
+    "x": 16,
+    "y": 64,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "water_nw",
+    "x": 32,
+    "y": 64,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "water_1",
+    "x": 48,
+    "y": 64,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "snow_grass",
+    "x": 64,
+    "y": 64,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "snow_grass_flowers",
+    "x": 80,
+    "y": 64,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "snow_grass_clover",
+    "x": 96,
+    "y": 64,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "fence_h",
+    "x": 112,
+    "y": 64,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "fence_v",
+    "x": 128,
+    "y": 64,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "fence_corner_ne",
+    "x": 144,
+    "y": 64,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "fence_corner_se",
+    "x": 0,
+    "y": 80,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "fence_corner_sw",
+    "x": 16,
+    "y": 80,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  },
+  {
+    "key": "fence_corner_nw",
+    "x": 32,
+    "y": 80,
+    "w": 16,
+    "h": 16,
+    "footW": 1,
+    "footH": 1
+  }
+]

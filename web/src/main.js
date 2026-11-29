@@ -142,6 +142,7 @@ async function room(id, popup = false) {
       else if (d.type === 'nav') location.hash = '#/';
       else if (d.type === 'logout') await logout();
       else if (d.type === 'lang') setLang(d.v === 'en' ? 'en' : 'ko');
+      else if (d.type === 'park') location.hash = '#/park';
       else if (d.type === 'goto') location.hash = '#/room/' + d.room + (popup ? '/popup' : '');
       else if (d.type === 'popup') { const w = open(location.origin + location.pathname + '#/room/' + id + '/popup', 'nyang-' + id, 'width=1180,height=840,menubar=no,toolbar=no,location=no,status=no,resizable=yes'); if (!w) toast(L().popup_blocked); else w.focus(); }
       else if (d.type === 'call') {
@@ -200,13 +201,41 @@ async function room(id, popup = false) {
   cleanup = () => { sub.close(); clearInterval(hb); clearInterval(tg); clearTimeout(idleT); removeEventListener('message', onMsg); };
 }
 
+// ---------------------------------------------------------------- 🌳 park (public/park.html?live): everyone's cats in one place
+async function park() {
+  cleanup?.(); cleanup = null;
+  const rooms = await api.myRooms().catch(() => []);
+  const home = rooms.find((r) => r.role === 'resident')?.rooms.id || null;
+  const frame = h('iframe', { class: 'miniroom popup', src: '/park.html?live&v=' + Date.now(), title: '🌳', allow: 'fullscreen' });
+  document.body.classList.add('popup'); document.title = '🌳 ' + L().brand;
+  app.replaceChildren(frame);
+  const send = (msg) => frame.contentWindow?.postMessage({ nyang: 1, ...msg }, location.origin);
+  const self = { id: me.id, name: profile.nickname, color: profile.cat_color, outfit: strip(profile.outfit_id, /^outfit:/), acc: strip(profile.acc_id, /^acc:/) };
+  let state = { ...self }, lastChat = 0;
+  const ch = api.parkChannel(me.id, {
+    onSync: (list) => send({ type: 'peers', peers: list.filter((p) => p.id !== me.id).slice(0, 40) }),
+    onChat: (p) => { if (p?.id && p.id !== me.id) send({ type: 'pchat', id: p.id, text: String(p.text || '').slice(0, 120) }); },
+  });
+  const onMsg = (e) => {
+    if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data?.nyang) return;
+    const d = e.data;
+    if (d.type === 'ready') send({ type: 'init', lang, me: self });
+    else if (d.type === 'pstate') { state = { ...self, x: d.x, y: d.y, spot: d.spot || null, pose: d.pose || null, at: Date.now() }; ch.track(state); }
+    else if (d.type === 'pchat') { if (Date.now() - lastChat < 1200) return; lastChat = Date.now(); ch.chat(String(d.text || '').slice(0, 120)); }
+    else if (d.type === 'phome') location.hash = home ? '#/room/' + home : '#/';
+  };
+  addEventListener('message', onMsg);
+  cleanup = () => { ch.close(); removeEventListener('message', onMsg); };
+}
+
 // ---------------------------------------------------------------- boot / routing
 async function logout() { cleanup?.(); await api.signOut(); me = profile = null; location.hash = '#/'; boot(); }
 async function route() {
   if (!me) return authScreen();
   if (!profile.cat_color) return pickScreen();
   const m = location.hash.match(/^#\/room\/([0-9a-f-]{36})(\/popup)?/);
-  try { if (m) await room(m[1], !!m[2]); else { document.body.classList.remove('popup'); await lobby(); } } catch (x) { toast(errText(x)); if (m) location.hash = '#/'; }
+  if (location.hash === '#/park') { try { await park(); } catch (x) { toast(errText(x)); location.hash = '#/'; } return; }
+  try { if (m) await room(m[1], !!m[2]); else { cleanup?.(); cleanup = null; document.body.classList.remove('popup'); await lobby(); } } catch (x) { toast(errText(x)); if (m) location.hash = '#/'; }
 }
 async function boot() {
   me = await api.me();

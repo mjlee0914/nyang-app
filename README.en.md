@@ -38,6 +38,7 @@ A top-down, RPG Maker–style pixel room, wrapped in a diary UI inspired by 2000
 | 🎵 **BGM** | A Cyworld-style BGM player. Pick from 4 tracks · on/off · volume; the track is saved as the room's BGM so you both hear it |
 | 🖼️ **Big view · New window** | Blow the miniroom up to full screen, or pop the minihompy out into its own 1024×768 window, Cyworld-style |
 | ⚙️ **Settings tab** | Copy the partner code · friend invite code, language, room list · log out |
+| 🌳 **Nyang Park** | A park where everyone's cats hang out (Visit tab): bench, BBQ, dance, movies, coffee, drinks, snacks, beanbags, yoga, picnic, park chat |
 | 🔔 **Visitor bell** | A shop-bell "ding-a-ling" when someone enters your room (toggle in Settings) |
 | 🌦️ **Two-city weather** | Current weather in both of your cities, next to the clocks |
 | 🐾 **Cat care** | Feed (every 3h) · pet (every 30 min), heart gauge, 🪙+5 for caring for your partner's cat |

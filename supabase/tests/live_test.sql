@@ -189,6 +189,14 @@ do $$ begin begin perform public.join_with_code((select v from t where k='fcode'
   exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
 reset role;
 do $$ begin if (select count(*) from public.room_members where room_id = (select v from t where k='friends')::uuid and role = 'resident') <> 4 then raise exception 'FAIL friends count'; end if; end $$;
+-- ===== 0012 theme furniture: buy with coins, then it can be placed; unbought can't
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f1';
+select public.buy_item('furniture:rose_bed');
+update public.rooms set layout = '[["rose_bed",2,2]]' where id = (select v from t where k='friends')::uuid;
+do $$ begin begin update public.rooms set layout = '[["midnight_sofa",2,2]]' where id = (select v from t where k='friends')::uuid; raise exception 'FAIL placed unbought theme sofa';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
+reset role;
 select 'ALL LIVE TESTS PASSED' as result,
   (select skin from public.rooms limit 1) as skin,
   (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a') as myungji_coins;

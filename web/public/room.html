@@ -479,7 +479,7 @@ const TS=16,MW=32,MH=22,W=MW*TS,H=MH*TS;
 const ROOM={x:3,y:4,w:26,h:15};
 let ZONES_HOME,ZONES;ZONES_HOME=ZONES={bedroom:{x:3,y:4,w:8,h:7,mat:'carpet'},study:{x:11,y:4,w:9,h:6,mat:'none'},kitchen:{x:20,y:4,w:9,h:7,mat:'check'},
  bath:{x:3,y:12,w:7,h:7,mat:'tile'},gym:{x:11,y:12,w:18,h:7,mat:'rubber'}};
-const DOORS=[[15,19],[16,19]];
+const DOORS=[[16,19]];
 const ZONES_FRIEND={study:{x:3,y:4,w:8,h:6,mat:'none'},kitchen:{x:11,y:4,w:8,h:7,mat:'check'},bedroom:{x:19,y:4,w:10,h:7,mat:'carpet'},gym:{x:3,y:12,w:15,h:7,mat:'rubber'},bath:{x:20,y:12,w:9,h:7,mat:'tile'}};
 // ---- 🧩 room decor: floor mats painted tile by tile + free tags (rooms.decor); defaults come from the zones
 const MATS=[['carpet','🩷 핑크 카펫','🩷 Pink carpet'],['check','💛 레몬 체크','💛 Lemon check'],['tile','🩵 하늘 타일','🩵 Sky tiles'],['rubber','💜 라벤더 매트','💜 Lavender mat']];
@@ -494,6 +494,7 @@ const ensureDecor=()=>{if(!DECOR)DECOR=LIVE?EMPTY_DECOR():JSON.parse(JSON.string
 let THEME={wall:'#ffe4d1',dot:'#ffcfae',wallKey:'wall'};
 const grid=[];for(let y=0;y<MH;y++){grid.push(new Array(MW).fill(0))}
 const TAGR=[];
+function hitTag(p){const tx=p.x*S,ty=p.y*S,pad=14;for(let i=TAGR.length-1;i>=0;i--){const [x,y,w,h]=TAGR[i];if(tx>=x-pad&&tx<=x+w+pad&&ty>=y-pad&&ty<=y+h+pad)return i}return -1}
 const roomAt=(x,y)=>{for(const k in ZONES){const r=ZONES[k];if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)return k}return null};
 for(let y=1;y<=19;y++)for(let x=2;x<=29;x++)grid[y][x]=2;
 for(let y=ROOM.y;y<ROOM.y+ROOM.h;y++)for(let x=ROOM.x;x<ROOM.x+ROOM.w;x++)grid[y][x]=1;
@@ -642,7 +643,7 @@ const MAILBOX=sprite(14,22,a=>{a.rect(2,2,10,8,'#ff7a7a');a.rect(2,2,10,2,'#ffa4
 function buildBG(){const b=bg.getContext('2d');b.clearRect(0,0,W,H);const T=(k,x,y)=>{const im=rectImg(k);if(im)b.drawImage(im,x,y)};
  // yard: snow tiles + path to the door
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(grid[y][x]!==0)continue;T(hash(x,y)<0.3?'outside_snow_alt':'outside_snow',x*TS,y*TS)}
- for(let y=20;y<MH;y++)for(const x of[15,16])T('path',x*TS,y*TS);
+ for(let y=20;y<MH;y++)T('path',16*TS,y*TS);
  // wood floor + purpose zone mats (center + 8-way edges)
  const FK=visiting?'floor_wood':floorTile();for(let y=ROOM.y;y<ROOM.y+ROOM.h;y++)for(let x=ROOM.x;x<ROOM.x+ROOM.w;x++)T(FK,x*TS,y*TS);
  const PG=paintGrid();for(let y=ROOM.y;y<ROOM.y+ROOM.h;y++)for(let x=ROOM.x;x<ROOM.x+ROOM.w;x++){const k=PG[y][x];if(!k)continue;const base='mat_'+k;
@@ -651,10 +652,10 @@ function buildBG(){const b=bg.getContext('2d');b.clearRect(0,0,W,H);const T=(k,x
  const WK=visiting?(THEME.wallKey||'wall'):wallTile();for(let x=3;x<=28;x++){T(WK,x*TS,1*TS);T('molding',x*TS,1*TS);T('baseboard',x*TS,4*TS-4)}
  b.fillStyle='#6b4a3a';b.fillRect(2*TS,1*TS-4,28*TS,4);
  for(let y=1;y<=19;y++){for(const x of[2,29]){b.fillStyle='#6b4a3a';b.fillRect(x*TS,y*TS,TS,TS);b.fillStyle='#86604b';b.fillRect(x*TS+(x===2?TS-3:0),y*TS,3,TS)}}
- for(let x=2;x<=29;x++){if(x===15||x===16)continue;b.fillStyle='#6b4a3a';b.fillRect(x*TS,19*TS,TS,TS);b.fillStyle='#86604b';b.fillRect(x*TS,19*TS,TS,3)}
+ for(let x=2;x<=29;x++){if(x===16)continue;b.fillStyle='#6b4a3a';b.fillRect(x*TS,19*TS,TS,TS);b.fillStyle='#86604b';b.fillRect(x*TS,19*TS,TS,3)}
  for(const[x,y]of DOORS){b.fillStyle='#c98e5a';b.fillRect(x*TS,y*TS,TS,TS);b.fillStyle='#e2b07e';b.fillRect(x*TS,y*TS,TS,3)}
  // the one front door: bottom wall, next to the mailbox (wreath version once bought)
- {const wr=!visiting&&(!LIVE||LV.owned.has('furniture:wreath_door'));T('door',15*TS,20*TS-32);T(wr?'wreath_door':'door',16*TS,20*TS-32)}
+ {const wr=!visiting&&(!LIVE||LV.owned.has('furniture:wreath_door'));T(wr?'wreath_door':'door',16*TS,20*TS-32)}
  // windows (snowy for the season), frames, christmas wall decor
  for(const x of[5,12,23])T('window_snow',x*TS,1*TS+7);
  T('frame_a',3*TS,1*TS+12);T('frame_b',17*TS,1*TS+12);T('frame_c',27*TS,1*TS+12);T('wreath',19*TS,1*TS+10);
@@ -798,12 +799,12 @@ function showFpop(it){let acts=(FUR_ACTS[it.id]||[]).slice();if(!acts.length)ret
  clearTimeout(showFpop.t);showFpop.t=setTimeout(hideFpop,5000);return true}
 function renderNowChip(){let el=$('nowChip');if(!el){el=document.createElement('span');el.id='nowChip';el.className='nowchip';const bar=document.querySelector('.mrbar .sp');if(bar)bar.after(el)}
  if(!me.status){el.style.display='none';return}el.style.display='';el.innerHTML='';const t=document.createElement('span');t.textContent=(lang==='ko'?'지금: ':'Now: ')+STATUS[me.status][0]+' '+L().st[me.status];const b=document.createElement('button');b.type='button';b.textContent=lang==='ko'?'✋ 그만':'✋ Stop';b.onclick=()=>{setStatus(me,null);renderButtons()};el.append(t,b)}
-cv.addEventListener('pointerdown',e=>{const p=toW(e);if(!edit.on){const it=hitItem(p.x,p.y);if(it&&FUR_ACTS[it.id]&&showFpop(it))return;hideFpop()}
+cv.addEventListener('pointerdown',e=>{const p=toW(e);if(!edit.on){if(EDTAG!==null){EDTAG=null;hideFpop()}if(!visiting&&!(LIVE&&LV.guest)){const ti=hitTag(p);if(ti>=0){ensureDecor();showTagPop(ti);return}}const it=hitItem(p.x,p.y);if(it&&FUR_ACTS[it.id]&&showFpop(it))return;hideFpop()}
  if(!edit.on&&!visiting&&mailUnread&&p.x>17*TS-4&&p.x<18*TS+12&&p.y>19*TS-8&&p.y<21*TS+4){openTab('guestbook');return}
  if(!edit.on){const tx=Math.floor(p.x/TS),ty=Math.floor(p.y/TS);if(!grid[ty]||!(grid[ty][tx]===1||grid[ty][tx]===3))return;walkTo(me,p.x,p.y+6);return}
  if(EDTAG!==null){EDTAG=null;hideFpop()}
  if(edit.paint){paintAt(p);edit.painting=true;cv.setPointerCapture(e.pointerId);e.preventDefault();return}
- {const tx=p.x*S,ty=p.y*S;const d=activeDecor();for(let i=TAGR.length-1;i>=0;i--){const [x,y,w,h]=TAGR[i];if(tx>=x&&tx<=x+w&&ty>=y&&ty<=y+h){ensureDecor();edit.tag={i,sx:p.x,sy:p.y,ox:DECOR.t[i][1],oy:DECOR.t[i][2],moved:false};cv.setPointerCapture(e.pointerId);e.preventDefault();return}}}
+ {const i=hitTag(p);if(i>=0){ensureDecor();edit.tag={i,sx:p.x,sy:p.y,ox:DECOR.t[i][1],oy:DECOR.t[i][2],moved:false};cv.setPointerCapture(e.pointerId);e.preventDefault();return}}
  const it=hitItem(p.x,p.y);edit.sel=it;renderEdit();if(!it)return;edit.drag={ox:Math.floor(p.x/TS)-it.x,oy:Math.floor(p.y/TS)-it.y,sx:it.x,sy:it.y};cv.setPointerCapture(e.pointerId);e.preventDefault()});
 // tap a tag (decorate mode) → [✏️ rename] [🗑️ delete] right next to it
 function tagPopPos(i){const el=$('fpop'),r=cv.getBoundingClientRect(),m=$('mroom').getBoundingClientRect(),k=r.width/(W*S);const [x,y,w]=TAGR[i]||[0,0,0];const cx=(x+w/2)*k+(r.left-m.left),top=y*k+(r.top-m.top);el.style.left=cx+'px';el.style.top=top+'px';el.classList.add('show');const half=el.offsetWidth/2+4;el.style.left=Math.max(half,Math.min(m.width-half,cx))+'px';if(top<el.offsetHeight+6)el.style.top=(top+30*k+el.offsetHeight+8)+'px'}

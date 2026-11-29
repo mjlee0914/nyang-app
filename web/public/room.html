@@ -153,6 +153,7 @@ body.guest .bgmsel,body.guest #nextBtn{display:none}
 .autoctrl{grid-template-columns:1fr!important;margin-top:8px}.autoctrl .g2{grid-template-columns:repeat(4,1fr)}
 .head{flex-wrap:wrap;align-items:center;justify-content:flex-start}.head .bgmw{margin:0 0 0 14px;border:0;padding:0;flex-direction:row;align-items:center;gap:6px;flex:0 1 470px;min-width:0}.head .bgmh{flex:none;gap:4px;align-items:center}.head .player{flex:1;min-width:110px;padding:3px 6px}.head .vol{width:64px;flex:none;margin:0}.head .bgmsel{width:130px;flex:none}.head .url{flex:none;margin-left:auto}
 @media (max-width:760px){.head .bgmw{flex:1 1 100%;margin:4px 0 0}.head .player{min-width:70px}.head .vol{width:48px}.head .bgmsel{width:0;flex:1;min-width:0}.head .bgmw{max-width:100%}}
+.paintbar{display:flex;flex-wrap:wrap;gap:4px}.paintbar button{font:inherit;font-size:13px;border:1px solid #d7dde3;background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer}.paintbar button.on{background:#ff5a8a;border-color:#ff5a8a;color:#fff}
 .waitnote{background:#fff7e0;border:1px solid #f2d38b;border-radius:4px;padding:6px 8px;font-size:14px}
 body.live .top{display:none}
 .mrt{color:var(--accent);font-weight:400;font-size:15px;border:2px solid #b9bcc4;border-bottom:0;border-radius:8px 8px 0 0;padding:5px 18px 3px;background:#fff;margin-bottom:-2px}
@@ -264,6 +265,7 @@ input,textarea{cursor:text;animation:none}
      <div class="sec"><span data-i="decorate"></span><small id="selInfo"></small></div>
      <div class="g2" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><button class="b" id="delBtn" type="button"></button><button class="b" id="resetBtn" type="button"></button></div>
      <div class="sec"><span data-i="inventory"></span></div><div class="inv" id="inv"></div>
+     <div class="sec" style="margin-top:8px"><span id="paintT"></span><small id="paintS"></small></div><div class="paintbar" id="paintBar"></div>
     </div>
     <div class="dialog" id="dialog">
      <div class="sec">Friends say <small>💬</small></div>
@@ -448,7 +450,21 @@ function catFrame(key,dir,frame,pose,outfit,acc){ // dir:0 down 1 up 2 left 3 ri
 function actFrame(key,row,col,outfit,acc){const k=['act',key,row,col,outfit||'',acc||''].join(':');if(CATC[k])return CATC[k];
  const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
  x.drawImage(baseFor(key,'act:base'),col*CW,row*CH,CW,CH,0,0,CW,CH);const o=outfit&&SHEETS['act:'+outfit];if(o)x.drawImage(o,col*CW,row*CH,CW,CH,0,0,CW,CH);const ha=acc&&SHEETS['actacc:'+acc];if(ha)x.drawImage(ha,col*CW,row*CH,CW,CH,0,0,CW,CH);return CATC[k]=c}
-const RECTC={};function rectImg(key){if(RECTC[key])return RECTC[key];const r=V7_RECT[key];const im=r&&SHEETS['v7:'+r[0]];if(!im)return null;
+// ---- 🧱 wallpapers / 🪵 floors: existing tiles + recolored variants (HSL shift; dark outlines kept)
+const WALLS=[['wp_peach','wall',0,1,0,'복숭아 도트','Peach dots',0],['wp_mint','wall_mint',0,1,0,'민트 스트라이프','Mint stripes',100],['wp_sky','wall_blue',0,1,0,'하늘 체크','Sky check',100],['wp_cream','wall',0,0.35,0.06,'크림 도트','Cream dots',120],
+ ['wp_lemon','wall',28,1.1,0.02,'레몬 도트','Lemon dots',150],['wp_lavender','wall',245,0.9,0,'라벤더 도트','Lavender dots',150],['wp_rose','wall_mint',195,1,0,'로즈 스트라이프','Rose stripes',150],['wp_night','wall_blue',20,0.85,-0.38,'밤하늘 체크','Night check',200]];
+const FLOORS=[['fl_wood','floor_wood',0,1,0,'원목 마루','Oak floor',0],['fl_walnut','floor_wood_dark',0,1,0,'월넛 마루','Walnut floor',100],['fl_whiteoak','floor_wood',0,0.45,0.14,'화이트 오크','White oak',150],['fl_gray','floor_wood',0,0.08,0.02,'그레이 마루','Gray wood',150],
+ ['fl_pinkwood','floor_wood',310,0.8,0.06,'핑크 마루','Pink wood',150],['fl_tile','mat_tile',0,1,0,'하늘 타일','Sky tiles',150],['fl_check','mat_check',0,1,0,'레몬 체크','Lemon check',150],['fl_mintcheck','mat_check',95,0.9,0,'민트 체크','Mint check',150],['fl_carpet','mat_carpet',0,1,0,'핑크 카펫','Pink carpet',200]];
+const DERIVED={};
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return[h,s,l]}
+function hsl2rgb(h,s,l){if(!s)return[l*255,l*255,l*255];const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;const f=t=>{t=(t%1+1)%1;return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return[f(h+1/3)*255,f(h)*255,f(h-1/3)*255]}
+function decoTile(def){const [id,base,hue,sat,lit]=def;if(!hue&&sat===1&&!lit)return base;if(DERIVED[id])return id;const src=rectImg(base);if(!src)return base;
+ const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+ for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;let [h,s2,l]=rgb2hsl(a[i],a[i+1],a[i+2]);if(l<0.32&&s2<0.6)continue;h=(h+hue/360)%1;s2=Math.min(1,s2*sat);l=Math.max(0,Math.min(1,l+lit));const [r,g,b]=hsl2rgb(h,s2,l);a[i]=r;a[i+1]=g;a[i+2]=b}
+ x.putImageData(d,0,0);DERIVED[id]=c;return id}
+let roomWall=(()=>{try{return localStorage.getItem('nyang-wall')||'wp_peach'}catch(e){return'wp_peach'}})(),roomFloor=(()=>{try{return localStorage.getItem('nyang-floor')||'fl_wood'}catch(e){return'fl_wood'}})();
+const wallTile=()=>decoTile(WALLS.find(w=>w[0]===roomWall)||WALLS[0]),floorTile=()=>decoTile(FLOORS.find(w=>w[0]===roomFloor)||FLOORS[0]);
+const RECTC={};function rectImg(key){if(DERIVED[key])return DERIVED[key];if(RECTC[key])return RECTC[key];const r=V7_RECT[key];const im=r&&SHEETS['v7:'+r[0]];if(!im)return null;
  const c=document.createElement('canvas');c.width=r[3];c.height=r[4];const x=c.getContext('2d');x.drawImage(im,r[1],r[2],r[3],r[4],0,0,r[3],r[4]);return RECTC[key]=c}
 window.__catFrame=catFrame;function CATC_CLEAR(){for(const k in CATC)delete CATC[k]}window.__me=()=>me;window.__eden=()=>eden;window.__set=(c,s)=>setStatus(c,s);window.__snap=()=>{if(me.slot&&!me.slot.here){me.x=me.slot.x;me.y=me.slot.y;me.path=[];me.mode="pose"}};
 const CATC={};
@@ -464,8 +480,18 @@ let ZONES_HOME,ZONES;ZONES_HOME=ZONES={bedroom:{x:3,y:4,w:8,h:7,mat:'carpet'},st
  bath:{x:3,y:12,w:7,h:7,mat:'tile'},gym:{x:11,y:12,w:18,h:7,mat:'rubber'}};
 const DOORS=[[15,19],[16,19]];
 const ZONES_FRIEND={study:{x:3,y:4,w:8,h:6,mat:'none'},kitchen:{x:11,y:4,w:8,h:7,mat:'check'},bedroom:{x:19,y:4,w:10,h:7,mat:'carpet'},gym:{x:3,y:12,w:15,h:7,mat:'rubber'},bath:{x:20,y:12,w:9,h:7,mat:'tile'}};
+// ---- 🧩 room decor: floor mats painted tile by tile + free tags (rooms.decor); defaults come from the zones
+const MATS=[['carpet','🩷 핑크 카펫','🩷 Pink carpet'],['check','💛 레몬 체크','💛 Lemon check'],['tile','🩵 하늘 타일','🩵 Sky tiles'],['rubber','💜 라벤더 매트','💜 Lavender mat']];
+let DECOR=LIVE?null:(()=>{try{return JSON.parse(localStorage.getItem('nyang-decor')||'null')}catch(e){return null}})();
+function decorFromZones(Z){const m={},t=[];for(const k in Z){const z=Z[k];if(z.mat&&z.mat!=='none'){m[z.mat]=m[z.mat]||[];for(let y=z.y;y<z.y+z.h;y++)for(let x=z.x;x<z.x+z.w;x++)m[z.mat].push([x,y])}if(L().rooms[k])t.push([L().rooms[k],+(z.x+z.w-1.3).toFixed(2),+(z.y+z.h-0.6).toFixed(2)])}return{m,t}}
+const activeDecor=()=>visiting?decorFromZones(ZONES_FRIEND):(DECOR||decorFromZones(ZONES_HOME));
+let PAINT=null;function paintGrid(){const g=[];for(let y=0;y<MH;y++)g.push(Array(MW).fill(null));const d=activeDecor();for(const k in d.m)for(const [x,y] of d.m[k]||[])if(g[y]&&x>=0&&x<MW&&MATS.some(m=>m[0]===k))g[y][x]=k;return PAINT=g}
+function decorFromPaint(){const m={};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const k=PAINT&&PAINT[y][x];if(k)(m[k]=m[k]||[]).push([x,y])}return m}
+let decorT;function saveDecor(){if(visiting)return;clearTimeout(decorT);decorT=setTimeout(()=>{if(LIVE){if(LV.guest)return;LV.decorSig=JSON.stringify(DECOR);call('updateRoom',[LV.roomId,{decor:DECOR}]).catch(liveErr)}else try{localStorage.setItem('nyang-decor',JSON.stringify(DECOR))}catch(e){}},500)}
+const ensureDecor=()=>{if(!DECOR)DECOR=JSON.parse(JSON.stringify(decorFromZones(ZONES_HOME)));return DECOR};
 let THEME={wall:'#ffe4d1',dot:'#ffcfae',wallKey:'wall'};
 const grid=[];for(let y=0;y<MH;y++){grid.push(new Array(MW).fill(0))}
+const TAGR=[];
 const roomAt=(x,y)=>{for(const k in ZONES){const r=ZONES[k];if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)return k}return null};
 for(let y=1;y<=19;y++)for(let x=2;x<=29;x++)grid[y][x]=2;
 for(let y=ROOM.y;y<ROOM.y+ROOM.h;y++)for(let x=ROOM.x;x<ROOM.x+ROOM.w;x++)grid[y][x]=1;
@@ -599,7 +625,7 @@ function walkTo(cat,px,py,remote){if(LIVE&&cat===me&&!remote)post('move',{x:px,y
 const inBed=c=>c.mode==='pose'&&c.slot&&c.slot.key==='bed'&&!c.slot.here;
 const together=()=>cats.includes(eden)&&inBed(me)&&inBed(eden)&&me.slot.uid===eden.slot.uid;
 const nameOf=c=>c.id==='me'?L().me:c.id==='eden'?L().partner:L()[c.id];
-const roomOf=c=>roomAt(Math.floor(c.x/TS),Math.floor((c.y-1)/TS))||'hall';
+const roomOf=c=>{let best=null,bd=6;for(const [t,tx,ty] of activeDecor().t){const d=Math.hypot(tx-c.x/TS,ty-c.y/TS);if(d<bd){bd=d;best=t}}return best||L().rooms.hall};
 
 // ===================== render =====================
 const cv=$('map'),ctx=cv.getContext('2d');const S=3;cv.width=W*S;cv.height=H*S;
@@ -616,13 +642,11 @@ function buildBG(){const b=bg.getContext('2d');b.clearRect(0,0,W,H);const T=(k,x
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(grid[y][x]!==0)continue;T(hash(x,y)<0.3?'outside_snow_alt':'outside_snow',x*TS,y*TS)}
  for(let y=20;y<MH;y++)for(const x of[15,16])T('path',x*TS,y*TS);
  // wood floor + purpose zone mats (center + 8-way edges)
- for(let y=ROOM.y;y<ROOM.y+ROOM.h;y++)for(let x=ROOM.x;x<ROOM.x+ROOM.w;x++)T('floor_wood',x*TS,y*TS);
- const MK={carpet:'mat_carpet',check:'mat_check',tile:'mat_tile',rubber:'mat_rubber'};
- for(const k in ZONES){const z=ZONES[k];const base=MK[z.mat];if(!base)continue;
-  for(let y=z.y;y<z.y+z.h;y++)for(let x=z.x;x<z.x+z.w;x++){const n=y===z.y,sd=y===z.y+z.h-1,w=x===z.x,e=x===z.x+z.w-1;
-   const suf=(n?'n':sd?'s':'')+(w?'w':e?'e':'');T(suf?base+'_'+suf:base,x*TS,y*TS)}}
+ const FK=visiting?'floor_wood':floorTile();for(let y=ROOM.y;y<ROOM.y+ROOM.h;y++)for(let x=ROOM.x;x<ROOM.x+ROOM.w;x++)T(FK,x*TS,y*TS);
+ const PG=paintGrid();for(let y=ROOM.y;y<ROOM.y+ROOM.h;y++)for(let x=ROOM.x;x<ROOM.x+ROOM.w;x++){const k=PG[y][x];if(!k)continue;const base='mat_'+k;
+  const n=PG[y-1][x]!==k,sd=PG[y+1][x]!==k,w=PG[y][x-1]!==k,e=PG[y][x+1]!==k;const suf=(n?'n':sd?'s':'')+(w?'w':e?'e':'');T(suf?base+'_'+suf:base,x*TS,y*TS)}
  // back wall (3 tiles tall), molding/baseboard, frame
- for(let x=3;x<=28;x++){T(THEME.wallKey||'wall',x*TS,1*TS);T('molding',x*TS,1*TS);T('baseboard',x*TS,4*TS-4)}
+ const WK=visiting?(THEME.wallKey||'wall'):wallTile();for(let x=3;x<=28;x++){T(WK,x*TS,1*TS);T('molding',x*TS,1*TS);T('baseboard',x*TS,4*TS-4)}
  b.fillStyle='#6b4a3a';b.fillRect(2*TS,1*TS-4,28*TS,4);
  for(let y=1;y<=19;y++){for(const x of[2,29]){b.fillStyle='#6b4a3a';b.fillRect(x*TS,y*TS,TS,TS);b.fillStyle='#86604b';b.fillRect(x*TS+(x===2?TS-3:0),y*TS,3,TS)}}
  for(let x=2;x<=29;x++){if(x===15||x===16)continue;b.fillStyle='#6b4a3a';b.fillRect(x*TS,19*TS,TS,TS);b.fillStyle='#86604b';b.fillRect(x*TS,19*TS,TS,3)}
@@ -702,7 +726,7 @@ function drawOverlay(){ // HUD on hi-res canvas
  const now=Date.now();
  // room labels
  ctx.font='22px DotGothic16, Gaegu, sans-serif';ctx.textBaseline='top';
- for(const k in ZONES){const r=ZONES[k];const t=L().rooms[k];const w=ctx.measureText(t).width+16;const x=(r.x+r.w)*TS*S-12,y=(r.y+r.h)*TS*S-42;
+ TAGR.length=0;for(const [t,tx,ty] of activeDecor().t){const w=ctx.measureText(t).width+16;const x=tx*TS*S-w/2,y=ty*TS*S-15;TAGR.push([x,y,w,30]);
   ctx.fillStyle='#fff8ee';ctx.strokeStyle='#3b2c35';ctx.lineWidth=3;ctx.fillRect(x-w,y,w,30);ctx.strokeRect(x-w,y,w,30);ctx.fillStyle='#3b2c35';ctx.textAlign='left';ctx.fillText(t,x-w+8,y+4)}
  // date box
  // LDR clocks: each person's local time (me 🇰🇷 Asia/Seoul, Eden 🇸🇪 Europe/Stockholm)
@@ -774,9 +798,15 @@ function renderNowChip(){let el=$('nowChip');if(!el){el=document.createElement('
 cv.addEventListener('pointerdown',e=>{const p=toW(e);if(!edit.on){const it=hitItem(p.x,p.y);if(it&&FUR_ACTS[it.id]&&showFpop(it))return;hideFpop()}
  if(!edit.on&&!visiting&&mailUnread&&p.x>17*TS-4&&p.x<18*TS+12&&p.y>19*TS-8&&p.y<21*TS+4){openTab('guestbook');return}
  if(!edit.on){const tx=Math.floor(p.x/TS),ty=Math.floor(p.y/TS);if(!grid[ty]||!(grid[ty][tx]===1||grid[ty][tx]===3))return;walkTo(me,p.x,p.y+6);return}
+ if(edit.paint){paintAt(p);edit.painting=true;cv.setPointerCapture(e.pointerId);e.preventDefault();return}
+ {const tx=p.x*S,ty=p.y*S;const d=activeDecor();for(let i=TAGR.length-1;i>=0;i--){const [x,y,w,h]=TAGR[i];if(tx>=x&&tx<=x+w&&ty>=y&&ty<=y+h){ensureDecor();edit.tag={i,sx:p.x,sy:p.y,ox:DECOR.t[i][1],oy:DECOR.t[i][2],moved:false};cv.setPointerCapture(e.pointerId);e.preventDefault();return}}}
  const it=hitItem(p.x,p.y);edit.sel=it;renderEdit();if(!it)return;edit.drag={ox:Math.floor(p.x/TS)-it.x,oy:Math.floor(p.y/TS)-it.y,sx:it.x,sy:it.y};cv.setPointerCapture(e.pointerId);e.preventDefault()});
-cv.addEventListener('pointermove',e=>{if(!edit.on||!edit.drag||!edit.sel)return;const p=toW(e);const it=edit.sel;it.x=Math.floor(p.x/TS)-edit.drag.ox;it.y=Math.floor(p.y/TS)-edit.drag.oy;edit.bad=!fits(it,it.x,it.y)});
-cv.addEventListener('pointerup',()=>{if(!edit.drag)return;const it=edit.sel;if(it&&edit.bad){it.x=edit.drag.sx;it.y=edit.drag.sy;edit.bad=false;flash(L().blocked)}edit.drag=null;saveLayout();refreshSlots()});
+function paintAt(p){const x=Math.floor(p.x/TS),y=Math.floor(p.y/TS);if(x<ROOM.x||x>=ROOM.x+ROOM.w||y<ROOM.y||y>=ROOM.y+ROOM.h)return;ensureDecor();if(!PAINT)paintGrid();const v=edit.paint==='erase'?null:edit.paint;if(PAINT[y][x]===v)return;PAINT[y][x]=v;DECOR.m=decorFromPaint();buildBG();saveDecor()}
+cv.addEventListener('pointermove',e=>{if(edit.on&&edit.painting){paintAt(toW(e));return}if(edit.on&&edit.tag){const p=toW(e);const t=edit.tag;if(Math.hypot(p.x-t.sx,p.y-t.sy)>4)t.moved=true;if(t.moved){DECOR.t[t.i][1]=+(t.ox+(p.x-t.sx)/TS).toFixed(2);DECOR.t[t.i][2]=+(t.oy+(p.y-t.sy)/TS).toFixed(2)}return}
+ if(!edit.on||!edit.drag||!edit.sel)return;const p=toW(e);const it=edit.sel;it.x=Math.floor(p.x/TS)-edit.drag.ox;it.y=Math.floor(p.y/TS)-edit.drag.oy;edit.bad=!fits(it,it.x,it.y)});
+cv.addEventListener('pointerup',()=>{if(edit.painting){edit.painting=false;return}
+ if(edit.tag){const t=edit.tag;edit.tag=null;if(t.moved){saveDecor();return}const ko=lang==='ko';const cur=DECOR.t[t.i][0];const v=prompt(ko?'태그 이름 바꾸기 (비우면 삭제)':'Rename tag (empty = delete)',cur);if(v===null)return;const nv=v.trim().slice(0,12);if(!nv)DECOR.t.splice(t.i,1);else DECOR.t[t.i][0]=nv;saveDecor();return}
+ if(!edit.drag)return;const it=edit.sel;if(it&&edit.bad){it.x=edit.drag.sx;it.y=edit.drag.sy;edit.bad=false;flash(L().blocked)}edit.drag=null;saveLayout();refreshSlots()});
 
 // ===================== partner bot =====================
 const PLAN=['cook','shower','eat','video','workout','coding','dish','social','run','sleep','dance','read','coding'];let pi=0;
@@ -820,14 +850,19 @@ function renderButtons(){const sb=$('statusBtns')||document.createElement('div')
  const sw=$('swatches');sw.innerHTML='';for(const[k,h]of COLORS){const b=document.createElement('button');b.className='sw'+(me.color===k?' on':'');b.style.background=h;b.title=L().cname[k];b.setAttribute('aria-label',L().cname[k]);b.onclick=()=>{if(k===me.color)return;pendingColor=k;showConfirm()};sw.append(b)}
  $('coinBal').textContent='🪙 '+coins;$('demoCoin').textContent=L().demo_coin;showConfirm()}
 function renderWhere(){const ps=$('pstat');if(ps&&LIVE&&cats.length<2)ps.textContent='';else if(ps){const p=LIVE?cats[1]:visiting?justin:eden;const pt=tzNow(p.tz||'Asia/Seoul');ps.textContent='💌 '+tagFor(p,together())+(p.tz?'\n🕐 '+tzLabel(p.tz,p.country)+' '+pt.str.slice(-5)+((pt.h<7||pt.h>=23)?' · '+L().eden_sleep:''):'')}const wh=$('where');wh.innerHTML='';for(const c of cats){const s=document.createElement('span');const d=document.createElement('i');d.className='dot';d.style.background=hexOf(c.color);
- const r=roomOf(c);const t=tagFor(c,together());const a=t.indexOf(' · ')<0?'':t.slice(t.indexOf(' · ')+3);s.append(d,nameOf(c)+' · '+(L().rooms[r]||'🏠')+(a?' · '+a:''));wh.append(s)}}
+ const r=roomOf(c);const t=tagFor(c,together());const a=t.indexOf(' · ')<0?'':t.slice(t.indexOf(' · ')+3);s.append(d,nameOf(c)+' · '+(r||'🏠')+(a?' · '+a:''));wh.append(s)}}
 function showConfirm(){const box=$('colorConfirm');if(!pendingColor){box.classList.remove('show');return}box.classList.add('show');$('ccText').textContent=L().cc_q(L().cname[pendingColor]);$('ccYes').textContent=L().cc_yes;$('ccNo').textContent=L().cc_no}
 $('ccYes').onclick=()=>{if(coins<300){flash(L().no_coins);return}coins-=300;saveCoins();me.color=pendingColor;pendingColor=null;try{localStorage.setItem('nyang-color',me.color)}catch(e){}renderButtons();renderWhere();drawAvatar();renderWardrobe();burst(me,['✨','💫']);flash(L().changed)};
 $('ccNo').onclick=()=>{pendingColor=null;showConfirm()};$('demoCoin').onclick=()=>{coins+=300;saveCoins();renderButtons()};
 function flash(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(()=>el.classList.remove('show'),1800)}
 function furnitureThumb(id){const im=furImg(id),c=document.createElement('canvas');c.width=c.height=40;c.className='furniture-thumb';c.setAttribute('aria-hidden','true');const x=c.getContext('2d');x.imageSmoothingEnabled=false;const sc=Math.min(36/im.width,36/im.height),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc));x.drawImage(im,Math.floor((40-w)/2),Math.floor((40-h)/2),w,h);return c}
+function renderPaintBar(){const ko=lang==='ko';$('paintT').textContent=ko?'🧩 바닥 매트 · 🏷️ 태그':'🧩 Floor mats · 🏷️ Tags';$('paintS').textContent=edit.paint?(ko?'방 바닥을 눌러서(끌어서) 칠해요':'Tap or drag on the floor to paint'):(ko?'태그를 누르면 이름 바꾸기·삭제, 끌면 이동':'Tap a tag to rename/delete, drag to move');
+ const bar=$('paintBar');bar.innerHTML='';const mk=(k,t)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=edit.paint===k?'on':'';b.onclick=()=>{edit.paint=edit.paint===k?null:k;edit.sel=null;renderEdit()};bar.append(b)};
+ for(const [k,ko2,en] of MATS)mk(k,ko?ko2:en);mk('erase',ko?'🧽 지우기':'🧽 Erase');
+ const add=document.createElement('button');add.type='button';add.textContent=ko?'🏷️ 태그 추가':'🏷️ Add tag';add.onclick=()=>{const d=ensureDecor();if(d.t.length>=12){flash(ko?'태그는 12개까지예요':'Up to 12 tags');return}const v=(prompt(ko?'태그 이름 (최대 12자)':'Tag name (max 12)',ko?'🏠 거실':'🏠 Living')||'').trim().slice(0,12);if(!v)return;d.t.push([v,16,12]);saveDecor()};bar.append(add);
+ const rs=document.createElement('button');rs.type='button';rs.textContent=ko?'↺ 바닥·태그 처음대로':'↺ Reset mats & tags';rs.onclick=()=>{if(!confirm(ko?'바닥 매트와 태그를 처음 모양으로 되돌릴까요?':'Reset floor mats and tags?'))return;DECOR=JSON.parse(JSON.stringify(decorFromZones(ZONES_HOME)));saveDecor();buildBG()};bar.append(rs)}
 function renderEdit(){$('editBtn').textContent=edit.on?L().done:L().edit;$('editBtn').classList.toggle('on',edit.on);$('hint').textContent=edit.on?L().hint_edit:L().hint;
- $('editPanel').classList.toggle('show',edit.on);if(!edit.on)return;const selected=$('selInfo');selected.textContent=edit.sel?L().sel(NAMES[lang][edit.sel.id]):L().sel_none;if(edit.sel)selected.prepend(furnitureThumb(edit.sel.id));
+ $('editPanel').classList.toggle('show',edit.on);if(!edit.on){edit.paint=null;return}renderPaintBar();const selected=$('selInfo');selected.textContent=edit.sel?L().sel(NAMES[lang][edit.sel.id]):L().sel_none;if(edit.sel)selected.prepend(furnitureThumb(edit.sel.id));
  $('delBtn').textContent=L().remove;$('delBtn').disabled=!edit.sel;$('delBtn').style.opacity=edit.sel?1:.5;$('resetBtn').textContent=L().reset;
  const inv=$('inv'),scroll=inv.scrollTop;inv.replaceChildren();for(const id of (LIVE?PLACEABLE.filter(liveOwnsFurniture):PLACEABLE)){const n=items.filter(i=>i.id===id).length,b=document.createElement('button'),label=document.createElement('span');b.type='button';b.className='b furniture-card';if(edit.sel&&edit.sel.id===id)b.setAttribute('aria-current','true');label.textContent='+ '+NAMES[lang][id]+(n?` (${n})`:'');b.append(furnitureThumb(id),label);b.onclick=()=>addItem(id);inv.append(b)}inv.scrollTop=scroll}
 function addItem(id){const it={uid:uidc++,id,x:0,y:0};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(fits(it,x,y)){it.x=x;it.y=y;items.push(it);edit.sel=it;saveLayout();renderEdit();return}flash(L().nospace)}
@@ -1128,7 +1163,7 @@ function pokeFx(from,tgt){tgt.bounce=Date.now()+900;tgt.bubbles.push({text:'!',u
 const TABS=['home','profile','diary','photo','guestbook','game','visit','shop','settings'];let tabOn='home';const PHOTOS=[];
 function renderCy(){const tb=$('tabs');tb.innerHTML='';for(const k of TABS){const b=document.createElement('button');b.type='button';b.className='tab'+(k===tabOn?' on':'');b.textContent=L().tabs[k].replace('\n','');if(k==='guestbook'&&mailUnread){const n=document.createElement('b');n.className='tn';n.textContent=mailUnread;b.append(n)}b.onclick=()=>openTab(k);tb.append(b)}renderDday()}
 function openTab(k){tabOn=k;if(k==='guestbook'&&!visiting){if(LIVE&&mailUnread&&!LV.guest)call('markGuestbookRead',[LV.roomId]).catch(()=>{});mailUnread=0}if(k!=='home'&&edit.on){edit.on=false;edit.sel=null;renderEdit()}document.querySelectorAll('.pg').forEach(el=>el.classList.toggle('on',el.id==='pg-'+k));renderCy();renderPage();document.querySelector('.pageR').scrollIntoView({block:'start',behavior:'smooth'})}
-function renderPage(){if(tabOn==='guestbook')renderGB();else if(tabOn==='visit')renderVisit();else if(tabOn==='diary')renderDiary();else if(tabOn==='photo')renderPhotos();else if(tabOn==='profile')renderProfile();else if(tabOn==='shop'){renderEarn();renderSkins();renderWardrobe();renderThemeShop()}else if(tabOn==='settings')renderSettings();if(tabOn==='visit'){$('parkGoT').textContent=KO()?'🌳 냥냥 공원 가기':'🌳 Go to Nyang Park';$('parkGoS').textContent=KO()?'모든 고양이들이 모이는 곳 · 벤치 · 바베큐 · 춤 · 영화 · 커피 · 요가':'Where every cat hangs out · benches · BBQ · dancing · movies · coffee · yoga'}else if(tabOn==='game')renderGame();if(tabOn==='diary')qLoad()}
+function renderPage(){if(tabOn==='guestbook')renderGB();else if(tabOn==='visit')renderVisit();else if(tabOn==='diary')renderDiary();else if(tabOn==='photo')renderPhotos();else if(tabOn==='profile')renderProfile();else if(tabOn==='shop'){renderEarn();renderSkins();renderWardrobe();renderThemeShop();renderDecoShop()}else if(tabOn==='settings')renderSettings();if(tabOn==='visit'){$('parkGoT').textContent=KO()?'🌳 냥냥 공원 가기':'🌳 Go to Nyang Park';$('parkGoS').textContent=KO()?'모든 고양이들이 모이는 곳 · 벤치 · 바베큐 · 춤 · 영화 · 커피 · 요가':'Where every cat hangs out · benches · BBQ · dancing · movies · coffee · yoga'}else if(tabOn==='game')renderGame();if(tabOn==='diary')qLoad()}
 function snap(){if(LIVE){liveSnap();return}const c=$('map');try{PHOTOS.unshift({src:c.toDataURL('image/png'),t:new Date().toLocaleString(lang==='ko'?'ko-KR':'en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),where:houseName()});}catch(e){return}burst(me,['📸']);flash(L().snapped);renderPhotos()}
 $('snapBtn').onclick=snap;$('snapBtn2').onclick=snap;
 function renderPhotos(){const el=$('photoList');el.innerHTML='';if(!PHOTOS.length){const p=document.createElement('p');p.className='note';p.textContent=L().photo_empty;el.append(p);return}for(const ph of PHOTOS){const f=document.createElement('figure');const im=document.createElement('img');im.src=ph.src;im.alt=ph.where;const cap=document.createElement('figcaption');cap.textContent=ph.t+' · '+ph.where;f.append(im,cap);el.append(f)}}
@@ -1258,6 +1293,8 @@ function setRoster(others,fresh){
   applyLook(c,o);if(isNew){if(fresh||o.role==='resident'){resetCat(c,(10+Math.random()*10)*TS,(12+Math.random()*4)*TS);liveStatus(c,o.status);placeAtSlot(c)}else{resetCat(c,15.5*TS,18.7*TS);routeTo(c,15.5*TS,16*TS)}}}
  cats=[me,...Object.values(LV.uidCat)];CATC_CLEAR();renderButtons();renderWhere();renderHouse()}
 function liveApplyRoom(r,first){
+ if((r.wall&&r.wall!==roomWall)||(r.floor&&r.floor!==roomFloor)){roomWall=r.wall||roomWall;roomFloor=r.floor||roomFloor;buildBG();if(tabOn==='shop')renderDecoShop()}
+ if(r.decor!==undefined){const sig=JSON.stringify(r.decor);if(sig!==LV.decorSig&&!edit.painting&&!edit.tag){LV.decorSig=sig;DECOR=r.decor&&typeof r.decor==='object'?r.decor:null;buildBG()}}
  if(r.name){roomName=r.name}if(r.meet_date)meetDate=r.meet_date;if(r.bgm&&r.bgm!==bgmId&&BGM.some(b=>b.id===r.bgm))bgmLoad(r.bgm,false);if(r.skin&&SKINS[r.skin]){skin=r.skin;applySkin()}
  if(Array.isArray(r.layout)&&r.layout.length&&!edit.on){const sig=JSON.stringify(r.layout);if(sig!==LV.layoutSig){LV.layoutSig=sig;items=r.layout.filter(a=>FUR[a[0]]).map(([id,x,y])=>({uid:uidc++,id,x,y}));refreshSlots()}}
  else if(first&&(!Array.isArray(r.layout)||!r.layout.length)&&!LV.guest){resetLayout();liveSaveLayout()}
@@ -1294,6 +1331,16 @@ function themeShopBox(){const box=document.createElement('div');box.className='s
    if(LIVE)call('buyItem',['furniture:'+id]).then(bal=>{coins=bal;LV.owned.add('furniture:'+id);renderButtons();renderThemeShop();if(wall)buildBG();flash(L().wd_bought(NAMES[lang][id]))}).catch(liveErr);
    else{if(coins<price){flash(L().no_coins);return}coins-=price;ownedTheme.add(id);renderButtons();renderThemeShop();flash(L().wd_bought(NAMES[lang][id]))}};g.append(b)}return box}
 const ownedTheme=new Set();
+let decoTab='wall';const ownedDeco=new Set((()=>{try{return JSON.parse(localStorage.getItem('nyang-deco')||'[]')}catch(e){return[]}})());
+function decoPreview(def,kind){const key=decoTile(def),im=rectImg(key);const c=document.createElement('canvas');c.width=48;c.height=48;const x=c.getContext('2d');x.imageSmoothingEnabled=false;if(im){if(kind==='wall')for(let i=0;i<3;i++)x.drawImage(im,i*16,0);else for(let i=0;i<3;i++)for(let j=0;j<3;j++)x.drawImage(im,i*16,j*16)}c.style.cssText='width:48px;height:48px;image-rendering:pixelated;display:block;margin:0 auto 4px;border-radius:4px;box-shadow:0 0 0 1px #d7dde3';return c}
+function applyDeco(kind,id){if(kind==='wall')roomWall=id;else roomFloor=id;if(LIVE)call('setRoomDeco',[LV.roomId,kind==='wall'?id:null,kind==='floor'?id:null]).catch(liveErr);else try{localStorage.setItem('nyang-'+kind,id)}catch(e){}buildBG();renderDecoShop();flash(lang==='ko'?'방에 적용했어요 ✨':'Applied to your room ✨')}
+function renderDecoShop(){let el=$('decoShop');if(!el){el=document.createElement('div');el.id='decoShop';const t=$('themeShop');if(t)t.after(el);else $('demoCoin').before(el)}
+ const box=document.createElement('div');box.className='shopbox';box.style.marginTop='10px';const h=document.createElement('div');h.className='sec';h.style.fontSize='14px';h.textContent=lang==='ko'?'🧱 벽지 · 🪵 바닥재':'🧱 Wallpaper · 🪵 Flooring';box.append(h,shopTabs([['wall','🧱 벽지','🧱 Wallpaper'],['floor','🪵 바닥재','🪵 Flooring']],decoTab,k=>{decoTab=k;renderDecoShop()}));
+ const g=document.createElement('div');g.className='wdg';box.append(g);const list=decoTab==='wall'?WALLS:FLOORS,cur=decoTab==='wall'?roomWall:roomFloor;
+ for(const def of list){const [id,, , , ,ko,en,price]=def;const cid=decoTab+':'+id;const own=!price||(LIVE?LV.owned.has(cid):ownedDeco.has(cid));const b=document.createElement('button');b.type='button';b.className='wd2'+(id===cur?' on':'');const e=document.createElement('em');e.textContent=id===cur?(lang==='ko'?'사용 중':'In use'):own?L().wd_owned:'🪙'+price;b.append(decoPreview(def,decoTab),lang==='ko'?ko:en,e);
+  b.onclick=()=>{if(LIVE&&LV.guest){flash(L().guest_no_edit);return}if(id===cur)return;if(own){applyDeco(decoTab,id);return}if(!confirm((lang==='ko'?'🪙'+price+'으로 살까요? ':'Buy for 🪙'+price+'? ')+(lang==='ko'?ko:en)))return;const kind=decoTab;
+   if(LIVE)call('buyItem',[cid]).then(bal=>{coins=bal;LV.owned.add(cid);renderButtons();applyDeco(kind,id)}).catch(liveErr);else{if(coins<price){flash(L().no_coins);return}coins-=price;ownedDeco.add(cid);try{localStorage.setItem('nyang-deco',JSON.stringify([...ownedDeco]))}catch(e){}renderButtons();applyDeco(kind,id)}};g.append(b)}
+ el.replaceChildren(box)}
 function renderThemeShop(){let el=$('themeShop');if(!el){el=document.createElement('div');el.id='themeShop';$('demoCoin').before(el)}el.replaceChildren(themeShopBox())}
 function liveFurnitureShop(){const old=$('furShop');if(old)old.remove()}
 function _oldFurnitureShop(){let box=$('furShop');if(!box){box=document.createElement('div');box.className='shopbox';box.id='furShop';box.style.marginTop='10px';$('demoCoin').before(box)}

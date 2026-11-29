@@ -197,6 +197,32 @@ update public.rooms set layout = '[["rose_bed",2,2]]' where id = (select v from 
 do $$ begin begin update public.rooms set layout = '[["midnight_sofa",2,2]]' where id = (select v from t where k='friends')::uuid; raise exception 'FAIL placed unbought theme sofa';
   exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
 reset role;
+-- ===== 0014 wallpaper / floor
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f1';
+select public.set_room_deco((select v from t where k='friends')::uuid, 'wp_peach', 'fl_wood');   -- starters are free
+do $$ begin begin perform public.set_room_deco((select v from t where k='friends')::uuid, 'wp_night', null); raise exception 'FAIL unowned wallpaper';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
+select public.buy_item('wall:wp_night'); select public.buy_item('floor:fl_carpet');
+select public.set_room_deco((select v from t where k='friends')::uuid, 'wp_night', 'fl_carpet');
+do $$ begin if (select wall||'/'||floor from public.rooms where id = (select v from t where k='friends')::uuid) <> 'wp_night/fl_carpet' then raise exception 'FAIL deco not applied'; end if;
+  begin update public.rooms set wall = 'wp_rose' where id = (select v from t where k='friends')::uuid; raise exception 'FAIL direct wall update';
+  exception when insufficient_privilege then null; end; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';   -- visiting friend
+do $$ begin begin perform public.set_room_deco((select v from t where k='room')::uuid, 'wp_peach', null); raise exception 'FAIL friend changed wallpaper';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end; end $$;
+reset role;
+-- ===== 0015 decor (painted mats + tags)
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f1';
+update public.rooms set decor = '{"m":{"carpet":[[3,4],[4,4]]},"t":[["🎮 놀이방",10,8]]}' where id = (select v from t where k='friends')::uuid;
+do $$ begin if (select decor->'t'->0->>0 from public.rooms where id = (select v from t where k='friends')::uuid) <> '🎮 놀이방' then raise exception 'FAIL decor save'; end if;
+  begin update public.rooms set decor = jsonb_build_object('t', (select jsonb_agg(jsonb_build_array('x',1,1)) from generate_series(1,13))) where id = (select v from t where k='friends')::uuid; raise exception 'FAIL 13 tags';
+  exception when check_violation then null; end; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+update public.rooms set decor = '{"t":[]}' where id = (select v from t where k='room')::uuid;   -- friend → RLS 0 rows
+reset role;
+do $$ begin if (select decor from public.rooms where id = (select v from t where k='room')::uuid) is not null then raise exception 'FAIL friend edited decor'; end if; end $$;
 select 'ALL LIVE TESTS PASSED' as result,
   (select skin from public.rooms limit 1) as skin,
   (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a') as myungji_coins;

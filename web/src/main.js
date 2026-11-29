@@ -94,7 +94,7 @@ const strip = (id, pre) => (id ? id.replace(pre, '') : null);
 const CALLS = { postGuestbook: api.postGuestbook, markGuestbookRead: api.markGuestbookRead, postDiary: api.postDiary, likeDiary: api.likeDiary,
   uploadPhoto: api.uploadPhoto, updateRoom: api.updateRoom, setRoomSkin: api.setRoomSkin, buyItem: api.buyItem, pickColor: api.pickColor,
   equipOutfit: api.equipOutfit, equipAcc: api.equipAcc, joinWithCode: api.joinWithCode, updateProfile: api.updateProfile,
-  careCat: api.careCat, loadAnswers: api.loadAnswers, answerQuestion: api.answerQuestion, claimGame: api.claimGame, roomStats: api.roomStats };
+  setRoomDeco: api.setRoomDeco, careCat: api.careCat, loadAnswers: api.loadAnswers, answerQuestion: api.answerQuestion, claimGame: api.claimGame, roomStats: api.roomStats };
 
 async function room(id, popup = false) {
   const data = await api.loadRoom(id);

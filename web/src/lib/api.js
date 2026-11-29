@@ -62,6 +62,7 @@ export const myRooms = async () =>
   ok(await sb.from('room_members').select('role, rooms(*)').eq('user_id', (await me()).id));
 export const updateRoom = (id, patch /* {name, meet_date, layout} */) => sb.from('rooms').update(patch).eq('id', id).then(ok);
 export const setRoomSkin = (r, s) => sb.rpc('set_room_skin', { r, s }).then(ok);
+export const setRoomDeco = (r, w, f) => sb.rpc('set_room_deco', { r, w, f }).then(ok);   // wallpaper / floor you own
 
 // everything needed to draw a room in one go
 export async function loadRoom(roomId) {

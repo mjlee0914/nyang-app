@@ -2,7 +2,7 @@ export const T = {
   ko: {
     brand: '이웃집냥냥이', login: '로그인', signup: '가입하기', id: '아이디', pw: '비밀번호', nick: '닉네임',
     id_hint: '영문 소문자·숫자·_ 3~20자', pw_hint: '6자 이상', have: '이미 계정이 있어요', no: '처음이에요',
-    pick: '나의 고양이를 골라주세요', pick_sub: '첫 고양이는 무료예요 🎁 나중에 바꾸려면 🪙300', start: '이 고양이로 시작하기',
+    pick: '나의 고양이를 골라주세요', pick_sub: '🪙5000 코인을 드려요! 첫 고양이는 무료예요 🎁 나중에 바꾸려면 🪙300', start: '이 고양이로 시작하기',
     rooms: '내 방', make: '🏠 우리 방 만들기', room_name: '방 이름', join: '🔑 코드로 들어가기', code: '파트너 코드 또는 초대 코드',
     enter: '들어가기', no_rooms: '아직 방이 없어요. 방을 만들거나 받은 코드로 들어가요.', resident: '주민', friend: '친구',
     partner_code: '💌 파트너 코드', invite_code: '🚪 친구 초대 코드', copy: '복사', copied: '복사했어요!',
@@ -17,7 +17,7 @@ export const T = {
   en: {
     brand: 'NeighborNyang', login: 'Log in', signup: 'Sign up', id: 'ID', pw: 'Password', nick: 'Nickname',
     id_hint: 'lowercase letters, numbers, _ (3–20)', pw_hint: '6+ characters', have: 'I have an account', no: "I'm new",
-    pick: 'Choose your cat', pick_sub: 'Your first cat is free 🎁 Changing later costs 🪙300', start: 'Start with this cat',
+    pick: 'Choose your cat', pick_sub: 'You start with 🪙5000! Your first cat is free 🎁 Changing later costs 🪙300', start: 'Start with this cat',
     rooms: 'My rooms', make: '🏠 Create our room', room_name: 'Room name', join: '🔑 Join with a code', code: 'Partner code or invite code',
     enter: 'Join', no_rooms: 'No rooms yet. Create one or join with a code.', resident: 'Resident', friend: 'Friend',
     partner_code: '💌 Partner code', invite_code: '🚪 Friend invite code', copy: 'Copy', copied: 'Copied!',

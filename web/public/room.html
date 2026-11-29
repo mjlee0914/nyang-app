@@ -290,7 +290,7 @@ const T={
   partnerSays:{cook:'맛있는 거 만드는 중 🍳',coding:'코딩 집중!',video:'이거 재밌다',sleep:'졸려… 💤',workout:'운동 간다 💪',shower:'씻고 올게!',dish:'설거지 끝내고 갈게',social:'이거 봐봐 ㅋㅋ',eat:'밥 먹는 중 🍚',dance:'신난다~',run:'달린다!',read:'책 좀 읽을게'},
   mycoins:'내 코인',color_note:'가입할 때 한 번 무료로 고르고, 바꾸려면 🪙300 코인이 필요해요.',demo_coin:'🪙 +300 받기 (데모용)',
   cc_q:(c)=>`🪙300 코인을 써서 ${c} 고양이로 바꿀까요?`,cc_yes:'바꾸기',cc_no:'취소',no_coins:'코인이 부족해요 🥲',changed:'고양이 색을 바꿨어요!',
-  ob_title:'나의 고양이를 골라주세요',ob_sub:'가입 축하해요! 첫 고양이는 무료예요 🎁',ob_go:'이 고양이로 시작하기',ob_note:'나중에 바꾸려면 코인이 필요해요.',
+  ob_title:'나의 고양이를 골라주세요',ob_sub:'가입 축하해요! 첫 고양이는 무료, 🪙5000 코인도 드려요 🎁',ob_go:'이 고양이로 시작하기',ob_note:'나중에 바꾸려면 코인이 필요해요.',
   decorate:'🛋️ 꾸미기',edit:'🛋️ 꾸미기',done:'✔ 완료',remove:'📦 보관함으로',inventory:'가구 추가',reset:'처음 배치로',
   sel_none:'가구를 눌러서 고르세요.',sel:(n)=>`선택: ${n}`,blocked:'거기엔 놓을 수 없어요',nospace:'빈 자리가 없어요',
   cname:{red:'빨냥',orange:'주냥',yellow:'노냥',green:'초냥',blue:'파냥',navy:'남냥',purple:'보냥',white:'흰냥',gray:'회냥',black:'깜냥'},
@@ -317,7 +317,7 @@ const T={
   partnerSays:{cook:'Cooking something yummy 🍳',coding:'Deep focus mode',video:'This show is good',sleep:'Sleepy… 💤',workout:'Gym time 💪',shower:'Brb, shower!',dish:'Doing the dishes',social:'lol look at this',eat:'Eating 🍚',dance:'Dance break~',run:'Running!',read:'Reading a bit'},
   mycoins:'My coins',color_note:'Your first pick at sign-up is free. Changing later costs 🪙300.',demo_coin:'🪙 +300 (demo only)',
   cc_q:(c)=>`Spend 🪙300 to switch to ${c}?`,cc_yes:'Switch',cc_no:'Cancel',no_coins:'Not enough coins 🥲',changed:'Cat color changed!',
-  ob_title:'Choose your cat',ob_sub:'Welcome! Your first cat is free 🎁',ob_go:'Start with this cat',ob_note:'Changing it later costs coins.',
+  ob_title:'Choose your cat',ob_sub:'Welcome! Your first cat is free, plus 🪙5000 coins 🎁',ob_go:'Start with this cat',ob_note:'Changing it later costs coins.',
   decorate:'🛋️ Decorate',edit:'🛋️ Decorate',done:'✔ Done',remove:'📦 Put away',inventory:'Add furniture',reset:'Reset layout',
   sel_none:'Tap a piece of furniture.',sel:(n)=>`Selected: ${n}`,blocked:"Can't place it there",nospace:'No free space',
   cname:{red:'Red',orange:'Orange',yellow:'Yellow',green:'Green',blue:'Blue',navy:'Navy',purple:'Purple',white:'White',gray:'Gray',black:'Black'},
@@ -740,7 +740,7 @@ $('chatfold').onclick=()=>{folded=!folded;unread=0;applyChat()};
 function applyChat(){const d=$('dialog');d.classList.toggle('top',chatTop);d.classList.toggle('collapsed',folded);$('chatpos').textContent=chatTop?L().bottom:L().top;$('chatfold').textContent=folded?L().unfold:L().fold}
 
 // ===================== side controls =====================
-let coins=500,pendingColor=null;try{const c=parseInt(localStorage.getItem('nyang-coins'));if(!isNaN(c))coins=c}catch(e){}
+let coins=5000,pendingColor=null;try{const c=parseInt(localStorage.getItem('nyang-coins'));if(!isNaN(c))coins=c}catch(e){}
 const saveCoins=()=>{try{localStorage.setItem('nyang-coins',coins)}catch(e){}};
 function renderButtons(){const sb=$('statusBtns');sb.innerHTML='';
  if(cats.includes(eden)&&inBed(eden)&&!inBed(me)){const b=document.createElement('button');b.className='b wide together';b.textContent=L().together(L().partner);b.onclick=()=>{setStatus(me,'sleep');if(!LIVE)say(eden,'💕')};sb.append(b)}

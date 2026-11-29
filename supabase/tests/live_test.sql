@@ -109,6 +109,14 @@ do $$ declare c0 int; c1 int; begin
   if public.daily_streak() <> 7 then raise exception 'FAIL streak count %', public.daily_streak(); end if;
 end $$;
 reset role;
+-- 0008: new sign-up starts with 5000; re-running the top-up doesn't pay twice
+insert into auth.users(id) values ('00000000-0000-0000-0000-0000000000ee');
+do $$ begin if (select coins from public.profiles where id='00000000-0000-0000-0000-0000000000ee') <> 5000 then raise exception 'FAIL new user 5000'; end if; end $$;
+do $$ declare c0 int; begin c0 := (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a');
+  with granted as (insert into public.coin_ledger(user_id, delta, reason) select p.id, 5000, 'welcome' from public.profiles p
+    where not exists(select 1 from public.coin_ledger l where l.user_id = p.id and l.reason = 'welcome') returning user_id)
+  update public.profiles set coins = coins + 5000 where id in (select user_id from granted);
+  if (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a') <> c0 then raise exception 'FAIL welcome paid twice'; end if; end $$;
 select 'ALL LIVE TESTS PASSED' as result,
   (select skin from public.rooms limit 1) as skin,
   (select coins from public.profiles where id='00000000-0000-0000-0000-00000000000a') as myungji_coins;

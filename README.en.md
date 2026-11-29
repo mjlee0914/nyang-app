@@ -33,7 +33,7 @@ A top-down, RPG Maker–style pixel room, wrapped in a diary UI inspired by 2000
 | 📬 **Guestbook · mailbox** | When friends leave a note, a letter pops into the mailbox outside. Private notes supported |
 | 📔 **Diary · 📷 Photos** | A shared daily log (with ♥) and miniroom snapshots |
 | 🚪 **Visit friends** | Drop by another couple's room with an invite code (look around + sign the guestbook) |
-| 🪙 **Coins** | Check-in +50 (+100 every 7 days in a row), online together +10 per 30 min, diary +10, room snapshot +5, note in a friend's room +5, diary like +3 — listed in the Shop tab |
+| 🪙 **Coins** | Start with 🪙5000. Check-in +50 (+100 every 7 days in a row), online together +10 per 30 min, diary +10, room snapshot +5, note in a friend's room +5, diary like +3 — listed in the Shop tab |
 | 🛍️ **Shop** | Fur colors · 6 minihompy skins · outfits · 15 Christmas furniture pieces (🎄 on sale until Jan 7) |
 | 🎵 **BGM** | A Cyworld-style BGM player. Pick from 4 tracks · on/off · volume; the track is saved as the room's BGM so you both hear it |
 | 🖼️ **Big view · New window** | Blow the miniroom up to full screen, or pop the minihompy out into its own 1024×768 window, Cyworld-style |
@@ -133,6 +133,7 @@ supabase/
     0004_xmas_sale_period.sql  Christmas sale period (until 2027-01-07)
     0005_profile_bio_country.sql  one-line intro · country
     0006_room_bgm.sql          room BGM
+    0008_welcome_coins.sql     start with 🪙5000 (existing users get +5000 once)
     0007_more_coins.sql        more ways to earn coins (streak · diary · photo · guestbook · likes)
   seed.sql                     shop catalog (outfits · skins)
   SETUP_ALL.sql                0001 + seed in one file (for the SQL Editor)
@@ -156,7 +157,7 @@ docs/
 
 1. Create a project at [supabase.com](https://supabase.com) (Data API on, auto-grant for new tables off, auto RLS on)
 2. In the **SQL Editor**, run each once, in order:
-   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql`
+   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql`
 3. **Authentication → Sign In / Providers → Email**: enable Email and **turn off Confirm email** (v1 uses ID + password, no email verification)
 4. **Authentication → URL Configuration**: Site URL `http://localhost:5173` (add your deployed URL later)
 
@@ -195,7 +196,7 @@ Deploying to Vercel (Root Directory `web`) and the beta checklist are in [`docs/
 bash supabase/tests/run.sh
 ```
 
-Spins up a throwaway Postgres with Supabase stubs + migrations 0001–0007 + seed and checks: outsiders blocked, private notes, coin tampering, double purchases, wearing/placing things you don't own, partner-code reuse, nothing stored when detection is off, daily check-in once a day, 30-minute together cooldown, sale period end, intro length limit → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
+Spins up a throwaway Postgres with Supabase stubs + migrations 0001–0008 + seed and checks: outsiders blocked, private notes, coin tampering, double purchases, wearing/placing things you don't own, partner-code reuse, nothing stored when detection is off, daily check-in once a day, 30-minute together cooldown, sale period end, intro length limit → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
 
 ## 🗺️ Roadmap
 

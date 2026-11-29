@@ -34,7 +34,7 @@
 | 📬 **방명록 · 우편함** | 친구가 글을 남기면 집 밖 우편함에 편지가 꽂힘. 비밀글 지원 |
 | 📔 **다이어리 · 📷 사진첩** | 둘만의 오늘 하루 기록(♥), 미니룸 스냅샷 공유 |
 | 🚪 **놀러가기** | 초대코드로 친구 커플 방에 방문 (구경 + 방명록) |
-| 🪙 **코인** | 출석 +50 (7일 연속마다 +100), 둘이 같이 접속 30분마다 +10, 다이어리 +10, 방 찍기 +5, 친구 방 방명록 +5, 좋아요 받기 +3 — 상점 탭에 정리 |
+| 🪙 **코인** | 가입하면 🪙5000. 출석 +50 (7일 연속마다 +100), 둘이 같이 접속 30분마다 +10, 다이어리 +10, 방 찍기 +5, 친구 방 방명록 +5, 좋아요 받기 +3 — 상점 탭에 정리 |
 | 🛍️ **상점** | 털색 변경 · 미니홈피 스킨 6종 · 옷 · 크리스마스 가구 15종 (🎄 1/7까지 한정) |
 | 🎵 **BGM** | 싸이월드 BGM 플레이어 스타일. 4곡 중 선택 · 켜고 끄기 · 볼륨, 고른 곡은 우리 방 BGM으로 둘이 같이 들어요 |
 | 🖼️ **크게 보기 · 새 창** | 미니룸만 화면 가득, 또는 싸이월드처럼 미니홈피를 1024×768 팝업 창으로 |
@@ -135,6 +135,7 @@ supabase/
     0004_xmas_sale_period.sql  크리스마스 판매 기간 (~2027-01-07)
     0005_profile_bio_country.sql  한 줄 소개 · 나라 선택
     0006_room_bgm.sql          방 BGM
+    0008_welcome_coins.sql     시작 코인 🪙5000 (기존 가입자도 +5000 한 번)
     0007_more_coins.sql        코인 버는 방법 추가 (연속 출석 · 다이어리 · 사진 · 방명록 · 좋아요)
   seed.sql                     상점 카탈로그 (옷 · 스킨)
   SETUP_ALL.sql                0001 + seed 합본 (SQL Editor용)
@@ -158,7 +159,7 @@ docs/
 
 1. [supabase.com](https://supabase.com)에서 새 프로젝트 생성 (Data API 켜기, 새 테이블 자동 권한 끄기, 자동 RLS 켜기)
 2. **SQL Editor**에서 순서대로 한 번씩 실행
-   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql`
+   `SETUP_ALL.sql` (= 0001 + seed) → `0002_live.sql` → `0003_christmas2.sql` → `0004_xmas_sale_period.sql` → `0005_profile_bio_country.sql` → `0006_room_bgm.sql` → `0007_more_coins.sql` → `0008_welcome_coins.sql`
 3. **Authentication → Sign In / Providers → Email**: Email 켜고 **Confirm email 끄기** (v1은 아이디+비밀번호 로그인, 메일 인증 없음)
 4. **Authentication → URL Configuration**: Site URL에 `http://localhost:5173` (배포 후 실제 주소 추가)
 
@@ -197,7 +198,7 @@ Vercel(Root Directory `web`)에 올리는 방법과 베타 테스트 체크리�
 bash supabase/tests/run.sh
 ```
 
-임시 Postgres에 Supabase 스텁 + 마이그레이션 0001~0007 + 시드를 올리고 검증해요:
+임시 Postgres에 Supabase 스텁 + 마이그레이션 0001~0008 + 시드를 올리고 검증해요:
 외부인 차단, 비밀글, 코인 위조, 중복 구매, 미보유 옷·모자·스킨·가구, 파트너 코드 재사용, 감지 off 미저장, 출석 1일 1회, 함께 접속 30분 쿨다운, 판매 기간 종료, 소개 길이 제한, 활동 보상 1일 제한 · 연속 출석 보너스 → `ALL RLS TESTS PASSED` · `ALL LIVE TESTS PASSED`
 
 ## 🗺️ 로드맵

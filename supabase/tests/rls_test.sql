@@ -3,6 +3,8 @@
 insert into auth.users(id) values
  ('00000000-0000-0000-0000-00000000000a'),('00000000-0000-0000-0000-00000000000b'),
  ('00000000-0000-0000-0000-00000000000c'),('00000000-0000-0000-0000-00000000000d');
+-- 0008 gives new users 5000; the price tests below were written for a 500 start
+update public.profiles set coins = 500;
 create temp table t(k text primary key, v text);
 grant all on t to authenticated;
 

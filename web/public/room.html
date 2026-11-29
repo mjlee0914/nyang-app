@@ -148,6 +148,9 @@ body.guest .bgmsel,body.guest #nextBtn{display:none}
 .gbstk{position:absolute;right:8px;top:4px;font-size:30px}.gbdood{display:block;max-width:100%;width:240px;margin-top:4px;border-radius:6px;background:#fff;border:1px solid #eee}
 .parkgo{font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;cursor:pointer;border:2px solid #3d8b4a;border-radius:12px;padding:12px 14px;color:#fff;background:linear-gradient(135deg,#7bbf7e,#3d8b4a);box-shadow:0 3px 0 #2f6e3a}.parkgo b{font-size:19px;font-weight:400}.parkgo small{font-size:13px;opacity:.95}.parkgo:hover{filter:brightness(1.05)}
 .shoptabs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}.shoptabs button{font:inherit;font-size:13px;border:1px solid #d7dde3;background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;color:#555}.shoptabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#fpop{position:absolute;transform:translate(-50%,calc(-100% - 4px));display:none;gap:4px;z-index:6;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}#fpop.show{display:flex}#fpop button{font:inherit;font-size:14px;white-space:nowrap;background:#fff;border:2px solid #5a3f3a;border-radius:999px;padding:5px 10px;cursor:pointer;color:#3b2c35;animation:fpin .15s ease-out}#fpop button:hover{background:#fff2f7;border-color:#ff5a8a}@keyframes fpin{from{transform:scale(.7);opacity:0}}
+.nowchip{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#fff7fb;border:1px solid #f2c6d6;border-radius:999px;padding:3px 4px 3px 10px}.nowchip button{font:inherit;font-size:12px;border:1px solid #e3b6c6;background:#fff;border-radius:999px;padding:2px 8px;cursor:pointer}
+.autoctrl{grid-template-columns:1fr!important;margin-top:8px}.autoctrl .g2{grid-template-columns:repeat(4,1fr)}
 .waitnote{background:#fff7e0;border:1px solid #f2d38b;border-radius:4px;padding:6px 8px;font-size:14px}
 body.live .top{display:none}
 .mrt{color:var(--accent);font-weight:400;font-size:15px;border:2px solid #b9bcc4;border-bottom:0;border-radius:8px 8px 0 0;padding:5px 18px 3px;background:#fff;margin-bottom:-2px}
@@ -249,13 +252,13 @@ input,textarea{cursor:text;animation:none}
    </aside>
    <main class="page pageR">
     <section class="pg on" id="pg-home">
-    <div class="ctrl">
-     <div><div class="sec"><span data-i="nowdoing"></span></div><div class="g2" id="statusBtns"></div><div class="note" data-i="status_note"></div></div>
+    <div class="mrbar"><b class="mrt">Miniroom</b><button class="btnpx" id="snapBtn" type="button"></button><button class="btnpx" id="bigBtn" type="button"></button><button class="btnpx" id="popBtn" type="button"></button><span class="sp"></span><span class="hint" id="hint"></span><button class="btnpx" id="editBtn" type="button"></button></div>
+    <div class="mroom" id="mroom"><button class="btnpx bigx" id="bigClose" type="button">✕</button><canvas id="map"></canvas><div id="fpop"></div></div>
+    <div class="where" id="where"></div>
+    <div class="ctrl autoctrl">
      <div><div class="sec"><span data-i="autodetect"></span></div><div class="g2" id="autoBtns"></div><div class="note" data-i="auto_note"></div></div>
     </div>
-    <div class="mrbar"><b class="mrt">Miniroom</b><button class="btnpx" id="snapBtn" type="button"></button><button class="btnpx" id="bigBtn" type="button"></button><button class="btnpx" id="popBtn" type="button"></button><span class="sp"></span><span class="hint" id="hint"></span><button class="btnpx" id="editBtn" type="button"></button></div>
-    <div class="mroom" id="mroom"><button class="btnpx bigx" id="bigClose" type="button">✕</button><canvas id="map"></canvas></div>
-    <div class="where" id="where"></div>
+
     <div class="pageR" id="editPanel" style="padding:8px;border:1px dashed #9fd0ad;border-radius:6px">
      <div class="sec"><span data-i="decorate"></span><small id="selInfo"></small></div>
      <div class="g2" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><button class="b" id="delBtn" type="button"></button><button class="b" id="resetBtn" type="button"></button></div>
@@ -319,7 +322,7 @@ const post=(type,data={})=>{if(LIVE)parent.postMessage(Object.assign({nyang:1,ty
 // ===================== i18n =====================
 const T={
  ko:{brand:'이웃집냥냥이',brand_s:'데모',greet:'멀리 있어도 같은 집에 있는 느낌 🎄',dday:'우리 만나는 날까지',house:'🏠 명지 & 이든의 방',
-  hint:'바닥을 누르면 내 고양이가 걸어가요',hint_edit:'가구를 끌어서 옮겨요 (칸에 맞춰 붙어요)',send:'보내기',
+  hint:'가구를 누르면 할 수 있는 게 떠요 · 바닥을 누르면 걸어가요',hint_edit:'가구를 끌어서 옮겨요 (칸에 맞춰 붙어요)',send:'보내기',
   placeholder:'말 걸기… (/하트 /손인사 /춤 /쿡)',top:'▲ 위로',bottom:'▼ 아래로',fold:'접기',unfold:'펼치기',
   nowdoing:'지금 뭐 해?',status_note:'감지 안 되는 일상은 직접 골라요. 다시 누르면 해제.',
   autodetect:'자동 감지 (익스텐션 시뮬레이션)',auto_note:'실제로는 크롬 익스텐션이 보고 있는 사이트로 자동 전환돼요.',
@@ -346,7 +349,7 @@ const T={
   v_card:'주스틴 & 하나의 방',v_online:'2명 온라인',house_friend:'🏠 주스틴 & 하나의 방 · 🧳 손님으로 방문 중',arrived:'주스틴 & 하나의 방에 놀러왔어요!',back:'우리 집으로 돌아왔어요',guest_no_edit:'손님은 꾸밀 수 없어요',
   friendHi:['어서와~ 🐾','오 왔네! 방명록 남기고 가 ✍️','편하게 있다 가~'],friendReplies:['ㅋㅋㅋ','오늘 재밌다!','간식 먹을래? 🍪','다음엔 이든이랑 같이 와!']},
  en:{brand:'NeighborNyang',brand_s:'demo',greet:'Same home, even miles apart 🎄',dday:'Until we meet',house:"🏠 Myungji & Eden's room",
-  hint:'Tap the floor to walk your cat',hint_edit:'Drag furniture to move it (snaps to tiles)',send:'Send',
+  hint:'Tap furniture to see what you can do · tap the floor to walk',hint_edit:'Drag furniture to move it (snaps to tiles)',send:'Send',
   placeholder:'Say something… (/heart /wave /dance /poke)',top:'▲ Move up',bottom:'▼ Move down',fold:'Hide',unfold:'Show',
   nowdoing:'What are you doing?',status_note:"Pick things the browser can't detect. Tap again to clear.",
   autodetect:'Auto-detect (extension simulation)',auto_note:'In the real app, the Chrome extension switches this based on the site you are on.',
@@ -706,6 +709,8 @@ function drawOverlay(){ // HUD on hi-res canvas
  const lw=Math.max(...rows.map(r=>ctx.measureText(r.lab).width)),tw=Math.max(...rows.map(r=>ctx.measureText(r.txt).width));const iw=Math.max(ctx.measureText('☀').width,ctx.measureText('☾').width);const dw=46+lw+10+tw+8+iw+16,dh=26+rows.length*30;
  ctx.fillStyle='#3b2c35';rr(ctx,12,12,dw,dh,8);ctx.fill();ctx.strokeStyle='#f3dcc7';ctx.lineWidth=4;rr(ctx,16,16,dw-8,dh-8,6);ctx.stroke();ctx.textAlign='left';
  rows.forEach((r,i)=>{const y=26+i*30;ctx.fillStyle=r.col;ctx.beginPath();ctx.arc(34,y+13,6,0,7);ctx.fill();ctx.fillStyle='#f3dcc7';ctx.fillText(r.lab,46,y);ctx.fillStyle='#fff';ctx.fillText(r.txt,46+lw+10,y);ctx.fillText(r.night?'☾':'☀',46+lw+10+tw+8,y)});
+ // furniture popover highlight
+ if(FPOP&&items.includes(FPOP)){const f=FUR[FPOP.id],img=furImg(FPOP.id);const bx=FPOP.x*TS+Math.round((f.w*TS-img.width)/2),by=(FPOP.y+f.h)*TS-img.height;ctx.save();ctx.strokeStyle='#ff5a8a';ctx.lineWidth=3;ctx.setLineDash([8,5]);ctx.strokeRect((bx-2)*S,(by-2)*S,(img.width+4)*S,(img.height+4)*S);ctx.restore()}
  // particles
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.y-=0.35;p.life--;ctx.globalAlpha=Math.max(0,p.life/60);
   if(p.z){ctx.font='bold 26px DotGothic16';ctx.fillStyle='#5a72e8';ctx.fillText('z',p.x*S,p.y*S)}else{ctx.font='26px sans-serif';ctx.textAlign='center';ctx.fillText(p.ch,p.x*S,p.y*S)}ctx.globalAlpha=1;if(p.life<=0)parts.splice(i,1)}
@@ -751,7 +756,21 @@ const toW=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.w
 function hitItem(x,y){const tx=Math.floor(x/TS),ty=Math.floor(y/TS);const order=[...items].sort((a,b)=>(FUR[b.id].block?1:0)-(FUR[a.id].block?1:0));
  for(const it of order){const f=FUR[it.id];if(tx>=it.x&&tx<it.x+f.w&&ty>=it.y&&ty<it.y+f.h)return it}
  for(const it of order){const f=FUR[it.id];const img=furImg(it.id);const bx=it.x*TS+Math.round((f.w*TS-img.width)/2),by=(it.y+f.h)*TS-img.height;if(x>=bx&&x<bx+img.width&&y>=by&&y<by+img.height)return it}return null}
-cv.addEventListener('pointerdown',e=>{const p=toW(e);
+const FUR_ACTS={stove:['st:cook'],counter:['st:dish'],table:['st:eat'],xmas_table:['st:eat'],cottage_table:['st:eat'],shower:['st:shower'],bathtub:['st:bath'],squat:['st:workout'],lat:['st:workout'],dumbbell:['st:workout'],treadmill:['st:run'],mat:['st:dance'],
+ armchair:['st:read'],midnight_sofa:['st:read'],bookshelf:['st:read'],midnight_cupboard:['st:read'],bed:['st:sleep'],rose_bed:['st:sleep'],gym_mirror:['st:groom'],rose_vanity:['st:groom'],
+ desk:['au:coding'],tv:['au:video'],rug:['au:social'],xmas_rug:['au:social'],sleigh:['au:social'],rose_sofa:['au:social'],rose_rug:['au:social'],midnight_rug:['au:social'],fridge:['st:eat']};
+let FPOP=null;window.__items=()=>items.map(i=>({id:i.id,x:i.x,y:i.y,w:FUR[i.id].w,h:FUR[i.id].h}));
+function hideFpop(){FPOP=null;$('fpop').classList.remove('show')}
+function actLabel(a){const [k,v]=a.split(':');if(k==='st')return STATUS[v][0]+' '+L().st[v];if(k==='tg')return L().together(nameOf(eden));return({coding:'💻 ',video:'📺 ',social:'💬 '}[v]||'')+L().aulabel[v]}
+function doFurAct(a){const [k,v]=a.split(':');if(k==='st'||k==='tg'){setStatus(me,k==='tg'?'sleep':v);if(k==='tg'&&!LIVE)say(eden,'💕')}else{post('auto',{v});me.status=null;if(LIVE)post('manual',{v:null});me.auto=v;applyAuto(me)}renderButtons()}
+function showFpop(it){let acts=(FUR_ACTS[it.id]||[]).slice();if(!acts.length)return false;if(acts[0]==='st:sleep'&&cats.includes(eden)&&inBed(eden)&&!inBed(me))acts.unshift('tg:sleep');
+ if(LIVE&&LV.guest)return false;FPOP=it;const el=$('fpop');el.innerHTML='';for(const a of acts){const b=document.createElement('button');b.type='button';b.textContent=actLabel(a);b.onclick=ev=>{ev.stopPropagation();hideFpop();doFurAct(a)};el.append(b)}
+ const f=FUR[it.id],img=furImg(it.id),r=cv.getBoundingClientRect(),m=$('mroom').getBoundingClientRect(),k=r.width/W;const cx=(it.x*TS+f.w*TS/2)*k+(r.left-m.left),top=((it.y+f.h)*TS-img.height)*k+(r.top-m.top);
+ el.style.left=cx+'px';el.style.top=top+'px';el.classList.add('show');const half=el.offsetWidth/2+4;el.style.left=Math.max(half,Math.min(m.width-half,cx))+'px';if(top<el.offsetHeight+6)el.style.top=(((it.y+f.h)*TS)*k+(r.top-m.top)+el.offsetHeight+8)+'px';
+ clearTimeout(showFpop.t);showFpop.t=setTimeout(hideFpop,5000);return true}
+function renderNowChip(){let el=$('nowChip');if(!el){el=document.createElement('span');el.id='nowChip';el.className='nowchip';const bar=document.querySelector('.mrbar .sp');if(bar)bar.after(el)}
+ if(!me.status){el.style.display='none';return}el.style.display='';el.innerHTML='';const t=document.createElement('span');t.textContent=(lang==='ko'?'지금: ':'Now: ')+STATUS[me.status][0]+' '+L().st[me.status];const b=document.createElement('button');b.type='button';b.textContent=lang==='ko'?'✋ 그만':'✋ Stop';b.onclick=()=>{setStatus(me,null);renderButtons()};el.append(t,b)}
+cv.addEventListener('pointerdown',e=>{const p=toW(e);if(!edit.on){const it=hitItem(p.x,p.y);if(it&&FUR_ACTS[it.id]&&showFpop(it))return;hideFpop()}
  if(!edit.on&&!visiting&&mailUnread&&p.x>17*TS-4&&p.x<18*TS+12&&p.y>19*TS-8&&p.y<21*TS+4){openTab('guestbook');return}
  if(!edit.on){const tx=Math.floor(p.x/TS),ty=Math.floor(p.y/TS);if(!grid[ty]||!(grid[ty][tx]===1||grid[ty][tx]===3))return;walkTo(me,p.x,p.y+6);return}
  const it=hitItem(p.x,p.y);edit.sel=it;renderEdit();if(!it)return;edit.drag={ox:Math.floor(p.x/TS)-it.x,oy:Math.floor(p.y/TS)-it.y,sx:it.x,sy:it.y};cv.setPointerCapture(e.pointerId);e.preventDefault()});
@@ -792,7 +811,7 @@ function applyChat(){const d=$('dialog');d.classList.toggle('top',chatTop);d.cla
 // ===================== side controls =====================
 let coins=5000,pendingColor=null;try{const c=parseInt(localStorage.getItem('nyang-coins'));if(!isNaN(c))coins=c}catch(e){}
 const saveCoins=()=>{try{localStorage.setItem('nyang-coins',coins)}catch(e){}};
-function renderButtons(){const sb=$('statusBtns');sb.innerHTML='';
+function renderButtons(){const sb=$('statusBtns')||document.createElement('div');sb.innerHTML='';renderNowChip();
  if(cats.includes(eden)&&inBed(eden)&&!inBed(me)){const b=document.createElement('button');b.className='b wide together';b.textContent=L().together(L().partner);b.onclick=()=>{setStatus(me,'sleep');if(!LIVE)say(eden,'💕')};sb.append(b)}
  for(const k of Object.keys(STATUS)){const b=document.createElement('button');b.className='b'+(me.status===k?' on':'');b.textContent=STATUS[k][0]+' '+L().st[k];b.onclick=()=>{setStatus(me,me.status===k?null:k);renderButtons()};sb.append(b)}
  const ab=$('autoBtns');ab.innerHTML='';
